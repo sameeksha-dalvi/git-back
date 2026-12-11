@@ -19,7 +19,7 @@ export default function Home() {
   const [usernameError, setUsernameError] = useState<string>("");
 
 
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setUsernameError("");
 
@@ -30,8 +30,27 @@ export default function Home() {
       return;
     }
 
+    const baseURL = "https://api.github.com/users";
+
     console.log("GitHub username:", trimmedUsername);
     console.log("Selected period:", period);
+
+    try {
+      const response = await fetch(`${baseURL}/${trimmedUsername}`);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      console.log("github profile data :", data);
+    } catch (error) {
+      if (error instanceof Error) {
+        setUsernameError(error.message);
+      }
+    }
+
   };
 
   return (
