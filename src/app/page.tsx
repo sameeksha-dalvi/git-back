@@ -1,5 +1,16 @@
+"use client";
+import { useState } from "react";
 
 export default function Home() {
+
+  const [githubURL, setGithubURL] = useState("");
+  const [period, setPeriod] = useState("");
+
+  const handleSubmit = () => {
+    console.log('entered github url:', githubURL);
+    console.log('selected period:', period);
+  };
+
   return (
     <>
       <div className="font-sans flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
@@ -9,35 +20,43 @@ export default function Home() {
         </div>
         <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-5 sm:p-8 shadow-[0_0_30px_rgba(66,189,245,0.08)]">
           <div className="flex flex-col items-center gap-6">
-            
-              <div className="flex w-full max-w-md flex-col gap-2">
-                <label htmlFor="github-url" className="font-sans text-sm tracking-wider text-muted">
-                  GitHub profile URL:
 
-                </label>
-                <input
-                  id="github-url"
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 font-sans text-sm text-foreground placeholder:text-muted outline-none transition duration-200 focus:border-accent focus:ring-2 focus:ring-accent/30"
-                  type="url"
-                  placeholder="https://github.com/username" />
-              </div>
-              <div className="flex flex-wrap justify-center gap-3 font-sans text-sm tracking-wide">
-                {["1 month", "3 months", "6 months", "1 year", "All time"].map((period) => (
-                  <button
-                    key={period}
-                    type="button"
-                    className="rounded-xl border border-accent bg-transparent px-3 py-2 sm:px-4 text-accent transition-all duration-200 hover:-translate-y-1 hover:bg-accent/10 hover:shadow-[0_0_12px_rgba(66,189,245,0.2)] active:translate-y-0 active:scale-95"
-                  >
-                    {period}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="rounded-xl bg-accent px-8 py-3 font-sans text-sm font-bold tracking-wider text-background shadow-[0_0_15px_rgba(66,189,245,0.2)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-              >
-                Let's Go Back →
-              </button>
+            <div className="flex w-full max-w-md flex-col gap-2">
+              <label htmlFor="github-url" className="font-sans text-sm tracking-wider text-muted">
+                GitHub profile URL:
+
+              </label>
+              <input
+                id="github-url"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 font-sans text-sm text-foreground placeholder:text-muted outline-none transition duration-200 focus:border-accent focus:ring-2 focus:ring-accent/30"
+                type="url"
+                placeholder="https://github.com/username"
+                value={githubURL}
+                onChange={e => setGithubURL(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap justify-center gap-3 font-sans text-sm tracking-wide">
+              {["1 month", "3 months", "6 months", "1 year", "All time"].map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={`rounded-xl border px-3 py-2 sm:px-4 transition-all duration-200 active:scale-95 ${period === option
+                      ? "border-accent-secondary bg-accent-secondary/15 text-highlight shadow-[0_0_10px_rgba(232,91,50,0.15)]"
+                      : "border-accent bg-transparent text-accent hover:-translate-y-1 hover:bg-accent/10 hover:shadow-[0_0_12px_rgba(66,189,245,0.2)]"
+                    }`}
+                  onClick={() => setPeriod(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="rounded-xl bg-accent px-8 py-3 font-sans text-sm font-bold tracking-wider text-background shadow-[0_0_15px_rgba(66,189,245,0.2)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              onClick={handleSubmit}
+            >
+              Let's Go Back
+            </button>
           </div>
         </div>
 
