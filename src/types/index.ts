@@ -11,3 +11,13 @@ export interface GitHubUser {
     avatar_url: string;
     html_url: string;
 }
+
+export interface GitHubRepo {
+  id: number;
+  name: string;
+  description: string | null;
+  language: string | null;
+  html_url: string;
+  created_at: string;
+  updated_at: string;
+}

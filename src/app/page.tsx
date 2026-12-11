@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import type { Period, GitHubUser } from "@/types";
+import type { Period, GitHubUser, GitHubRepo } from "@/types";
 import { AlertCircle } from "lucide-react";
+import github from "@/services/github";
 
 const periods: Period[] = [
   "1 month",
@@ -37,16 +38,19 @@ export default function Home() {
     console.log("Selected period:", period);
 
     try {
-      const response = await fetch(`${baseURL}/${trimmedUsername}`);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      const githubUser = await github.getGithubUser(trimmedUsername);
+      console.log("github profile data :", githubUser);
+      setGithubUser(githubUser);
+    } catch (error) {
+      if (error instanceof Error) {
+        setUsernameError(error.message);
       }
+    }
 
-      const data: GitHubUser = await response.json();
+    try {
+      const githubUserRepo = await github.getGithubRepos(trimmedUsername);
 
-      console.log("github profile data :", data);
-      setGithubUser(data);
+      console.log("github reposData :", githubUserRepo);
     } catch (error) {
       if (error instanceof Error) {
         setUsernameError(error.message);
