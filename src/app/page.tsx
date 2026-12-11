@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Period } from "@/types";
+import type { Period, GitHubUser } from "@/types";
 import { AlertCircle } from "lucide-react";
 
 const periods: Period[] = [
@@ -17,6 +17,7 @@ export default function Home() {
   const [username, setUsername] = useState<string>("");
   const [period, setPeriod] = useState<Period>("6 months");
   const [usernameError, setUsernameError] = useState<string>("");
+  const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
 
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -42,9 +43,10 @@ export default function Home() {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
-      const data = await response.json();
+      const data: GitHubUser = await response.json();
 
       console.log("github profile data :", data);
+      setGithubUser(data);
     } catch (error) {
       if (error instanceof Error) {
         setUsernameError(error.message);
@@ -103,7 +105,6 @@ export default function Home() {
                     }`}
                   onClick={() => {
                     setPeriod(option);
-                    setPeriodError("");
                   }}
                 >
                   {option}
@@ -119,8 +120,38 @@ export default function Home() {
             </button>
           </form>
         </div>
+        {githubUser && (
+          <div className="mt-8 w-full max-w-xl rounded-xl border border-border bg-surface p-5 sm:p-6">
+            <div className="flex items-center gap-4">
+              <img
+                src={githubUser.avatar_url}
+                alt={`${githubUser.login}'s profile`}
+                className="h-16 w-16 rounded-full border-2 border-accent object-cover"
+              />
 
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-heading text-lg text-foreground sm:text-xl">
+                  {githubUser.name || githubUser.login}
+                </h2>
+
+                <p className="mt-1 text-sm text-muted">
+                  @{githubUser.login}
+                </p>
+
+                <a
+                  href={githubUser.html_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block text-xs tracking-wide text-accent transition-colors hover:text-highlight"
+                >
+                  VIEW GITHUB PROFILE ↗
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
 
     </>
   );
