@@ -14,48 +14,24 @@ const periods: Period[] = [
 
 export default function Home() {
 
-  const [githubURL, setGithubURL] = useState<string>("");
-  const [period, setPeriod] = useState<Period | "">("");
-  const [urlError, setUrlError] = useState<string>("");
-  const [periodError, setPeriodError] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
+  const [period, setPeriod] = useState<Period>("6 months");
+  const [usernameError, setUsernameError] = useState<string>("");
 
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setUrlError("");
-    setPeriodError("");
+    setUsernameError("");
 
-    if (!period) {
-      setPeriodError("Please select a time period.");
+    const trimmedUsername = username.trim();
+
+    if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/.test(trimmedUsername)) {
+      setUsernameError("Please enter a valid GitHub username.");
       return;
     }
 
-    try {
-      const url = new URL(githubURL);
-
-      if (url.protocol !== "https:") {
-        setUrlError("Please use an HTTPS GitHub profile URL.");
-        return;
-      }
-      if (url.hostname !== "github.com") {
-        setUrlError("Please enter a valid GitHub profile URL.");
-        return;
-      }
-      const pathParts = url.pathname.split("/").filter(Boolean);
-
-      if (pathParts.length !== 1) {
-        setUrlError("Please enter a GitHub profile URL, not a repository URL.");
-        return;
-      }
-
-      console.log("GitHub URL:", githubURL);
-      console.log("GitHub username:", pathParts[0]);
-      console.log("Selected period:", period);
-
-    } catch {
-      setUrlError("Please enter a valid GitHub profile URL.");
-      return;
-    }
+    console.log("GitHub username:", trimmedUsername);
+    console.log("Selected period:", period);
   };
 
   return (
@@ -69,28 +45,28 @@ export default function Home() {
           <form className="flex flex-col items-center gap-6" onSubmit={handleSubmit}>
             <div className="flex w-full max-w-md flex-col gap-2">
 
-              <label htmlFor="github-url" className="font-sans text-sm tracking-wider text-muted">
-                GitHub profile URL:
+              <label htmlFor="github-username" className="font-sans text-sm tracking-wider text-muted">
+                GitHub username:
 
               </label>
               <input
-                id="github-url"
+                id="github-username"
                 className="w-full rounded-xl border border-border bg-background px-4 py-3 font-sans text-sm text-foreground placeholder:text-muted outline-none transition duration-200 focus:border-accent focus:ring-2 focus:ring-accent/30"
-                type="url"
+                type="text"
                 required
-                placeholder="https://github.com/username"
-                value={githubURL}
+                placeholder="e.g. purrgrammer"
+                value={username}
                 onChange={(e) => {
-                  setGithubURL(e.target.value);
-                  setUrlError("");
+                  setUsername(e.target.value);
+                  setUsernameError("");
                 }}
               />
               <div className="flex min-h-5 items-center gap-2">
                 <div className="flex min-h-5 items-center gap-2">
-                  {urlError && (
+                  {usernameError && (
                     <>
                       <AlertCircle className="h-3.5 w-3.5 shrink-0 text-highlight" />
-                      <p className="text-xs text-highlight">{urlError}</p>
+                      <p className="text-xs text-highlight">{usernameError}</p>
                     </>
                   )}
                 </div>
@@ -114,14 +90,6 @@ export default function Home() {
                   {option}
                 </button>
               ))}
-            </div>
-            <div className="flex min-h-5 items-center gap-2">
-              {periodError && (
-                <>
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0 text-highlight" />
-                  <p className="text-xs text-highlight">{periodError}</p>
-                </>
-              )}
             </div>
 
             <button
