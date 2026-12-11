@@ -1,11 +1,22 @@
 "use client";
 import { useState } from "react";
+import type { Period } from "@/types";
+
+ const periods: Period[] = [
+  "1 month",
+  "3 months",
+  "6 months",
+  "1 year",
+  "All time",
+];
+
 
 export default function Home() {
 
-  const [githubURL, setGithubURL] = useState("");
-  const [period, setPeriod] = useState("");
+  const [githubURL, setGithubURL] = useState<string>("");
+  const [period, setPeriod] = useState<Period | "">("");
 
+ 
   const handleSubmit = () => {
     console.log('entered github url:', githubURL);
     console.log('selected period:', period);
@@ -36,7 +47,7 @@ export default function Home() {
               />
             </div>
             <div className="flex flex-wrap justify-center gap-3 font-sans text-sm tracking-wide">
-              {["1 month", "3 months", "6 months", "1 year", "All time"].map((option) => (
+              {periods.map((option) => (
                 <button
                   key={option}
                   type="button"
