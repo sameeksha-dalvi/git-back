@@ -19,6 +19,7 @@ export default function Home() {
   const [period, setPeriod] = useState<Period>("6 months");
   const [usernameError, setUsernameError] = useState<string>("");
   const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
+  const [githubRepos, setGithibRepos] = useState<GitHubRepo[]>([]);
 
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -32,7 +33,6 @@ export default function Home() {
       return;
     }
 
-    const baseURL = "https://api.github.com/users";
 
     console.log("GitHub username:", trimmedUsername);
     console.log("Selected period:", period);
@@ -51,6 +51,7 @@ export default function Home() {
       const githubUserRepo = await github.getGithubRepos(trimmedUsername);
 
       console.log("github reposData :", githubUserRepo);
+      setGithibRepos(githubUserRepo);
     } catch (error) {
       if (error instanceof Error) {
         setUsernameError(error.message);
@@ -152,6 +153,43 @@ export default function Home() {
                 </a>
               </div>
             </div>
+          </div>
+        )}
+        {githubRepos.length > 0 && (
+          <div className="mt-8 w-full max-w-xl space-y-4">
+            <h2 className="font-heading text-xl text-foreground">
+              Your Repositories
+            </h2>
+
+            {githubRepos.map((repo) => (
+              <div
+                key={repo.id}
+                className="rounded-xl border border-border bg-surface p-5"
+              >
+                <h3 className="font-heading text-base text-accent">
+                  {repo.name}
+                </h3>
+
+                <p className="mt-2 text-sm text-muted">
+                  {repo.description || "No description available."}
+                </p>
+
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="text-xs text-highlight">
+                    {repo.language || "Language not specified"}
+                  </span>
+
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-accent hover:text-highlight"
+                  >
+                    VIEW REPOSITORY ↗
+                  </a>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
