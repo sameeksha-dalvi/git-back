@@ -68,7 +68,7 @@ export default function Home() {
       return true;
     }
 
-    return new Date(repo.created_at) >= startDate;
+    return repo.pushed_at !== null && new Date(repo.pushed_at) >= startDate;
   });
 
   return (

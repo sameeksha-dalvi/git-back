@@ -20,4 +20,5 @@ export interface GitHubRepo {
   html_url: string;
   created_at: string;
   updated_at: string;
+  pushed_at: string | null;
 }
