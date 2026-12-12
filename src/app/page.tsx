@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Period, GitHubUser, GitHubRepo } from "@/types";
 import { AlertCircle } from "lucide-react";
 import github from "@/services/github";
+import getStartDate from "@/utils/date";
 
 const periods: Period[] = [
   "1 month",
@@ -59,6 +60,16 @@ export default function Home() {
     }
 
   };
+
+  const startDate = getStartDate(period);
+
+  const filteredRepos = githubRepos.filter((repo) => {
+    if (!startDate) {
+      return true;
+    }
+
+    return new Date(repo.created_at) >= startDate;
+  });
 
   return (
     <>
@@ -155,13 +166,13 @@ export default function Home() {
             </div>
           </div>
         )}
-        {githubRepos.length > 0 && (
+        {filteredRepos.length > 0 ? (
           <div className="mt-8 w-full max-w-xl space-y-4">
             <h2 className="font-heading text-xl text-foreground">
               Your Repositories
             </h2>
 
-            {githubRepos.map((repo) => (
+            {filteredRepos.map((repo) => (
               <div
                 key={repo.id}
                 className="rounded-xl border border-border bg-surface p-5"
@@ -191,6 +202,10 @@ export default function Home() {
               </div>
             ))}
           </div>
+        ): (
+        <p className="mt-8 text-center text-sm text-muted">
+          No repositories found for this time period.
+        </p>
         )}
       </div>
 
