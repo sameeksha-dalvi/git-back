@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
-import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis } from "@/types";
+import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse } from "@/types";
 import { AlertCircle } from "lucide-react";
-import github from "@/services/github";
 import getStartDate from "@/utils/date";
 
 const periods: Period[] = [
@@ -36,12 +35,31 @@ export default function Home() {
     }
 
     try {
-      const githubUser = await github.getGithubUser(trimmedUsername);
+      const userResponse = await fetch(
+        `/api/github?username=${encodeURIComponent(trimmedUsername)}`
+      );
+
+      if (!userResponse.ok) {
+        const errorData = await userResponse.json();
+        throw new Error(errorData.error || "Failed to fetch GitHub user.");
+      }
+
+      const githubUser: GitHubUser = await userResponse.json();
+
       setGithubUser(githubUser);
 
-      const githubUserRepo = await github.getGithubRepos(trimmedUsername);
-      setGithubRepos(githubUserRepo);
+      const reposResponse = await fetch(
+        `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=repos`
+      );
 
+      if (!reposResponse.ok) {
+        const errorData = await reposResponse.json();
+        throw new Error(errorData.error || "Failed to fetch repositories.");
+      }
+
+      const githubUserRepo: GitHubRepo[] = await reposResponse.json();
+
+      setGithubRepos(githubUserRepo);
 
       const startDate = getStartDate(period);
 
@@ -55,22 +73,46 @@ export default function Home() {
 
       const analyses = await Promise.all(
         reposInPeriod.map(async (repo) => {
-          const languages = await github.getRepoLanguages(
-            trimmedUsername,
-            repo.name
+          const languagesResponse = await fetch(
+            `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=languages&repo=${encodeURIComponent(repo.name)}`
           );
 
-          const tree = await github.getRepoTree(
-            trimmedUsername,
-            repo.name,
-            repo.default_branch
+          if (!languagesResponse.ok) {
+            const errorData = await languagesResponse.json();
+            throw new Error(errorData.error || "Failed to fetch repository languages.");
+          }
+
+          const languages: Record<string, number> = await languagesResponse.json();
+
+          const treeResponse = await fetch(
+            `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=tree&repo=${encodeURIComponent(repo.name)}&branch=${encodeURIComponent(repo.default_branch)}`
           );
+
+          if (!treeResponse.ok) {
+            const errorData = await treeResponse.json();
+            throw new Error(errorData.error || "Failed to fetch repository tree.");
+          }
+
+          const tree: GitHubTreeResponse = await treeResponse.json();
 
           const filePaths = tree.tree
             .filter((item) => item.type === "blob")
             .map((item) => item.path);
 
           console.log(repo.name, filePaths);
+
+          const fileResponse = await fetch(
+            `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
+          );
+
+          if (!fileResponse.ok) {
+            const errorData = await fileResponse.json();
+            throw new Error(errorData.error || "Failed to fetch repository file.");
+          }
+
+          const packageFile = await fileResponse.json();
+
+          console.log(repo.name, packageFile);
 
           return {
             repoId: repo.id,
