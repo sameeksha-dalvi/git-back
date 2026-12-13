@@ -1,6 +1,6 @@
 import type { GitHubUser, GitHubRepo } from "@/types";
 
-import { baseURL } from "../constants";
+import { baseURL,reposBaseURL } from "../constants";
 
 const getGithubUser = async (username: string): Promise<GitHubUser> => {
     const response = await fetch(`${baseURL}/${username}`);
@@ -26,8 +26,22 @@ const getGithubRepos = async (username: string): Promise<GitHubRepo[]> => {
     return data;
 }
 
+const getRepoLanguages = async (username: string, repo: string): Promise<Record<string, number>> => {
+
+    const response = await fetch(`${reposBaseURL}/${username}/${repo}/languages`);
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data: Record<string, number> = await response.json();
+
+    return data;
+}
+
+
 export default {
     getGithubUser,
     getGithubRepos,
-
+    getRepoLanguages,
 };

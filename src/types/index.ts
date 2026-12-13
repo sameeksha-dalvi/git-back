@@ -22,3 +22,14 @@ export interface GitHubRepo {
   updated_at: string;
   pushed_at: string | null;
 }
+
+export interface ProjectAnalysis {
+  repoId: number;
+  name: string;
+  description: string | null;
+  createdAt: string;
+  languages: string[];
+  frameworks: string[];
+  tools: string[];
+  concepts: string[];
+}

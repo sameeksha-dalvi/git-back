@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Period, GitHubUser, GitHubRepo } from "@/types";
+import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis } from "@/types";
 import { AlertCircle } from "lucide-react";
 import github from "@/services/github";
 import getStartDate from "@/utils/date";
@@ -20,7 +20,8 @@ export default function Home() {
   const [period, setPeriod] = useState<Period>("6 months");
   const [usernameError, setUsernameError] = useState<string>("");
   const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
-  const [githubRepos, setGithibRepos] = useState<GitHubRepo[]>([]);
+  const [githubRepos, setGithubRepos] = useState<GitHubRepo[]>([]);
+  const [projectAnalyses, setProjectAnalyses] = useState<ProjectAnalysis[]>([]);
 
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -34,30 +35,56 @@ export default function Home() {
       return;
     }
 
-
-    console.log("GitHub username:", trimmedUsername);
-    console.log("Selected period:", period);
-
     try {
       const githubUser = await github.getGithubUser(trimmedUsername);
-      console.log("github profile data :", githubUser);
       setGithubUser(githubUser);
-    } catch (error) {
-      if (error instanceof Error) {
-        setUsernameError(error.message);
-      }
-    }
 
-    try {
       const githubUserRepo = await github.getGithubRepos(trimmedUsername);
+      setGithubRepos(githubUserRepo);
 
-      console.log("github reposData :", githubUserRepo);
-      setGithibRepos(githubUserRepo);
+
+      const startDate = getStartDate(period);
+
+      const reposInPeriod = githubUserRepo.filter((repo) => {
+        if (!startDate) {
+          return true;
+        }
+
+        return repo.pushed_at !== null && new Date(repo.pushed_at) >= startDate;
+      });
+
+      const analyses = await Promise.all(
+        reposInPeriod.map(async (repo) => {
+          const languages = await github.getRepoLanguages(
+            trimmedUsername,
+            repo.name
+          );
+
+          return {
+            repoId: repo.id,
+            name: repo.name,
+            description: repo.description,
+            createdAt: repo.created_at,
+            languages: Object.keys(languages),
+            frameworks: [],
+            tools: [],
+            concepts: [],
+          };
+        })
+      );
+
+      setProjectAnalyses(analyses);
+
+      console.log(analyses);
+
+
+
     } catch (error) {
       if (error instanceof Error) {
         setUsernameError(error.message);
       }
     }
+
 
   };
 
@@ -99,14 +126,12 @@ export default function Home() {
                 }}
               />
               <div className="flex min-h-5 items-center gap-2">
-                <div className="flex min-h-5 items-center gap-2">
-                  {usernameError && (
-                    <>
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-highlight" />
-                      <p className="text-xs text-highlight">{usernameError}</p>
-                    </>
-                  )}
-                </div>
+                {usernameError && (
+                  <>
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-highlight" />
+                    <p className="text-xs text-highlight">{usernameError}</p>
+                  </>
+                )}
               </div>
             </div>
 
@@ -202,10 +227,10 @@ export default function Home() {
               </div>
             ))}
           </div>
-        ): (
-        <p className="mt-8 text-center text-sm text-muted">
-          No repositories found for this time period.
-        </p>
+        ) : (
+          <p className="mt-8 text-center text-sm text-muted">
+            No repositories found for this time period.
+          </p>
         )}
       </div>
 
