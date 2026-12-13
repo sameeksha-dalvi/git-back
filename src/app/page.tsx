@@ -60,6 +60,18 @@ export default function Home() {
             repo.name
           );
 
+          const tree = await github.getRepoTree(
+            trimmedUsername,
+            repo.name,
+            repo.default_branch
+          );
+
+          const filePaths = tree.tree
+            .filter((item) => item.type === "blob")
+            .map((item) => item.path);
+
+          console.log(repo.name, filePaths);
+
           return {
             repoId: repo.id,
             name: repo.name,

@@ -1,6 +1,6 @@
-import type { GitHubUser, GitHubRepo } from "@/types";
+import type { GitHubUser, GitHubRepo, GitHubTreeResponse } from "@/types";
 
-import { baseURL,reposBaseURL } from "../constants";
+import { baseURL, reposBaseURL } from "../constants";
 
 const getGithubUser = async (username: string): Promise<GitHubUser> => {
     const response = await fetch(`${baseURL}/${username}`);
@@ -39,9 +39,28 @@ const getRepoLanguages = async (username: string, repo: string): Promise<Record<
     return data;
 }
 
+const getRepoTree = async (
+    username: string,
+    repo: string,
+    branch: string
+): Promise<GitHubTreeResponse> => {
+    const response = await fetch(
+        `${reposBaseURL}/${username}/${repo}/git/trees/${branch}?recursive=1`
+    );
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data: GitHubTreeResponse = await response.json();
+
+    return data;
+};
+
 
 export default {
     getGithubUser,
     getGithubRepos,
     getRepoLanguages,
+    getRepoTree
 };

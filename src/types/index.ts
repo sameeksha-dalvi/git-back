@@ -1,15 +1,15 @@
 export type Period =
-    | "1 month"
-    | "3 months"
-    | "6 months"
-    | "1 year"
-    | "All time";
+  | "1 month"
+  | "3 months"
+  | "6 months"
+  | "1 year"
+  | "All time";
 
 export interface GitHubUser {
-    login: string;
-    name: string | null;
-    avatar_url: string;
-    html_url: string;
+  login: string;
+  name: string | null;
+  avatar_url: string;
+  html_url: string;
 }
 
 export interface GitHubRepo {
@@ -21,6 +21,7 @@ export interface GitHubRepo {
   created_at: string;
   updated_at: string;
   pushed_at: string | null;
+  default_branch: string;
 }
 
 export interface ProjectAnalysis {
@@ -32,4 +33,14 @@ export interface ProjectAnalysis {
   frameworks: string[];
   tools: string[];
   concepts: string[];
+}
+
+export interface GitHubTreeItem {
+  path: string;
+  type: "blob" | "tree";
+}
+
+export interface GitHubTreeResponse {
+  tree: GitHubTreeItem[];
+  truncated: boolean;
 }
