@@ -1,12 +1,18 @@
 import "server-only";
 
-import type { GitHubUser, GitHubRepo, GitHubTreeResponse } from "@/types";
+import type { GitHubUser, GitHubRepo, GitHubTreeResponse, GitHubFileResponse } from "@/types";
 
 import { baseURL, reposBaseURL } from "../constants";
 
-const getGithubUser = async (username: string): Promise<GitHubUser> => {
-    const response = await fetch(`${baseURL}/${username}`);
+const headers = {
+    Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+    Accept: "application/vnd.github+json",
+};
 
+const getGithubUser = async (username: string): Promise<GitHubUser> => {
+    const response = await fetch(`${baseURL}/${username}`, {
+        headers,
+    });
     if (!response.ok) {
         const errorData = await response.json();
         console.log("GitHub user API error:", errorData);
@@ -20,7 +26,9 @@ const getGithubUser = async (username: string): Promise<GitHubUser> => {
 
 const getGithubRepos = async (username: string): Promise<GitHubRepo[]> => {
 
-    const response = await fetch(`${baseURL}/${username}/repos`);
+    const response = await fetch(`${baseURL}/${username}/repos`, {
+        headers,
+    });
 
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -32,7 +40,9 @@ const getGithubRepos = async (username: string): Promise<GitHubRepo[]> => {
 
 const getRepoLanguages = async (username: string, repo: string): Promise<Record<string, number>> => {
 
-    const response = await fetch(`${reposBaseURL}/${username}/${repo}/languages`);
+    const response = await fetch(`${reposBaseURL}/${username}/${repo}/languages`, {
+        headers,
+    });
 
     if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -49,7 +59,9 @@ const getRepoTree = async (
     branch: string
 ): Promise<GitHubTreeResponse> => {
     const response = await fetch(
-        `${reposBaseURL}/${username}/${repo}/git/trees/${branch}?recursive=1`
+        `${reposBaseURL}/${username}/${repo}/git/trees/${branch}?recursive=1`, {
+        headers,
+    }
     );
 
     if (!response.ok) {
@@ -67,7 +79,9 @@ const getRepoFile = async (
     path: string
 ) => {
     const response = await fetch(
-        `${reposBaseURL}/${username}/${repo}/contents/${path}`
+        `${reposBaseURL}/${username}/${repo}/contents/${path}`, {
+        headers,
+    }
     );
 
     if (response.status === 404) {
@@ -80,9 +94,17 @@ const getRepoFile = async (
         throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    const data = await response.json();
+    const data: GitHubFileResponse = await response.json();
 
-    return data;
+    if (data.encoding !== "base64") {
+        throw new Error(`Unsupported file encoding: ${data.encoding}`);
+    }
+
+    const decodedContent = Buffer.from(data.content, "base64").toString("utf-8");
+
+    const packageJson = JSON.parse(decodedContent);
+
+    return packageJson;
 };
 
 

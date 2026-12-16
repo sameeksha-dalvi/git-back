@@ -99,7 +99,11 @@ export default function Home() {
             .filter((item) => item.type === "blob")
             .map((item) => item.path);
 
-          console.log(repo.name, filePaths);
+          const packageJsonPaths = filePaths.filter((path) =>
+            path.endsWith("package.json")
+          );
+
+          console.log(repo.name, packageJsonPaths);
 
           const fileResponse = await fetch(
             `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
@@ -112,7 +116,7 @@ export default function Home() {
 
           const packageFile = await fileResponse.json();
 
-          console.log(repo.name, packageFile);
+          //console.log(repo.name, packageFile);
 
           return {
             repoId: repo.id,

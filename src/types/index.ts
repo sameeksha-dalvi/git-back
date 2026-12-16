@@ -44,3 +44,11 @@ export interface GitHubTreeResponse {
   tree: GitHubTreeItem[];
   truncated: boolean;
 }
+
+export interface GitHubFileResponse {
+  name: string;
+  path: string;
+  type: string;
+  encoding: string;
+  content: string;
+}
