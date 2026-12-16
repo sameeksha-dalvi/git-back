@@ -1,3 +1,5 @@
+import "server-only";
+
 import type { GitHubUser, GitHubRepo, GitHubTreeResponse } from "@/types";
 
 import { baseURL, reposBaseURL } from "../constants";
