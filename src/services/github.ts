@@ -77,7 +77,7 @@ const getRepoFile = async (
     username: string,
     repo: string,
     path: string
-) => {
+): Promise<string | null> => {
     const response = await fetch(
         `${reposBaseURL}/${username}/${repo}/contents/${path}`, {
         headers,
@@ -102,9 +102,7 @@ const getRepoFile = async (
 
     const decodedContent = Buffer.from(data.content, "base64").toString("utf-8");
 
-    const packageJson = JSON.parse(decodedContent);
-
-    return packageJson;
+    return decodedContent;
 };
 
 

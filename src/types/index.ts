@@ -30,6 +30,8 @@ export interface ProjectAnalysis {
   description: string | null;
   createdAt: string;
   languages: string[];
+  dependencies: string[];
+  devDependencies: string[];
   frameworks: string[];
   tools: string[];
   concepts: string[];

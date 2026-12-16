@@ -103,7 +103,10 @@ export default function Home() {
             path.endsWith("package.json")
           );
 
-          console.log(repo.name, packageJsonPaths);
+          //console.log(repo.name, packageJsonPaths);
+
+          let dependencies: string[] = [];
+          let devDependencies: string[] = [];
 
           const fileResponse = await fetch(
             `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
@@ -114,9 +117,19 @@ export default function Home() {
             throw new Error(errorData.error || "Failed to fetch repository file.");
           }
 
-          const packageFile = await fileResponse.json();
+          const packageContent: string | null = await fileResponse.json();
 
-          //console.log(repo.name, packageFile);
+          if (packageContent) {
+            const packageJson = JSON.parse(packageContent);
+
+            dependencies = Object.keys(packageJson.dependencies || {});
+            devDependencies = Object.keys(packageJson.devDependencies || {});
+
+            // console.log(repo.name, {
+            //   dependencies,
+            //   devDependencies,
+            // });
+          }
 
           return {
             repoId: repo.id,
@@ -124,6 +137,8 @@ export default function Home() {
             description: repo.description,
             createdAt: repo.created_at,
             languages: Object.keys(languages),
+            dependencies,
+            devDependencies,
             frameworks: [],
             tools: [],
             concepts: [],
@@ -133,7 +148,7 @@ export default function Home() {
 
       setProjectAnalyses(analyses);
 
-      console.log(analyses);
+      console.log("analyses",analyses);
 
 
 
