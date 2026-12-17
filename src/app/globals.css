@@ -37,4 +37,144 @@ body {
   background-size: 45px 45px;
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  background-attachment: fixed;
 }
+
+
+/* Glowing intersections */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-position: 0 0;
+
+  /* A glow at every grid intersection */
+background-image:
+  linear-gradient(
+    to right,
+    rgba(232, 91, 50, 0.95) 1px,
+    transparent 1px
+  ),
+  linear-gradient(
+    to bottom,
+    rgba(247, 198, 91, 0.95) 1px,
+    transparent 1px
+  );
+
+background-size: 45px 45px;
+
+  /* Reveal glows around the cursor */
+  mask-image: radial-gradient(
+    circle 50px at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    black 0%,
+    rgba(0, 0, 0, 0.8) 45%,
+    transparent 100%
+  );
+
+  -webkit-mask-image: radial-gradient(
+    circle 50px at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    black 0%,
+    rgba(0, 0, 0, 0.8) 45%,
+    transparent 100%
+  );
+
+  filter: drop-shadow(0 0 4px rgba(232, 91, 50, 0.8))
+        drop-shadow(0 0 4px rgba(247, 198, 91, 0.8));
+}
+
+
+.grid-pulses {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pulse {
+  position: absolute;
+  display: block;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.pulse-horizontal {
+  width: 180px;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(232, 91, 50, 0.2),
+    rgba(232, 91, 50, 1),
+    rgba(232, 91, 50, 0.2),
+    transparent
+  );
+  color: #E85B32;
+}
+
+.pulse-vertical {
+  width: 2px;
+  height: 180px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(247, 198, 91, 0.2),
+    rgba(247, 198, 91, 1),
+    rgba(247, 198, 91, 0.2),
+    transparent
+  );
+  color: #F7C65B;
+}
+
+
+.pulse-forward {
+  left: -180px;
+  top: auto;
+  animation: pulse-right 8s linear infinite;
+}
+
+.pulse-backward {
+  left: auto;
+  right: -180px;
+  top: auto;
+  animation: pulse-left 8s linear infinite;
+}
+
+.pulse-vertical.pulse-forward {
+  left: auto;
+  top: -180px;
+  bottom: auto;
+  animation: pulse-down 8s linear infinite;
+}
+
+.pulse-vertical.pulse-backward {
+  left: auto;
+  top: auto;
+  bottom: -180px;
+  animation: pulse-up 8s linear infinite;
+}
+
+
+
+@keyframes pulse-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100vw + 360px)); }
+}
+
+@keyframes pulse-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-100vw - 360px)); }
+}
+
+@keyframes pulse-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100vh + 360px)); }
+}
+
+@keyframes pulse-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100vh - 360px)); }
+}
+
+

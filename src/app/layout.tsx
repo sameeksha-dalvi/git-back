@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import GridGlow from "@/components/GridGlow";
+import GridPulses from "@/components/GridPulses";
 
 const audiowide = localFont({
   src: "../fonts/Audiowide-Regular.woff2",
@@ -25,7 +27,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${audiowide.variable} ${spaceMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <GridGlow />
+        <GridPulses />
+        <div className="relative z-10">
+          {children}
+        </div>
+      </body>
     </html>
   );
 }
