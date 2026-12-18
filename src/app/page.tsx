@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse } from "@/types";
+import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse, SourceFile } from "@/types";
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
 import detectFrameworks from "@/utils/detectFrameworks";
 import detectTools from "@/utils/detectTools";
 import selectSourceFiles from "@/utils/selectSourceFiles";
 import { MAX_FILE_CONTENT_LENGTH, MAX_REPOSITORY_CONTENT_LENGTH } from "@/constants";
-import type { SourceFile } from "@/types";
+import containsSensitiveData from "@/utils/containsSensitiveData";
 
 const periods: Period[] = [
   "1 month",
@@ -149,10 +149,11 @@ export default function Home() {
           });
 
           const validSourceFiles = limitedSourceFiles.filter(
-            (file): file is SourceFile & { content: string } => file.content !== null
+            (file): file is SourceFile & { content: string } =>
+              file.content !== null && !containsSensitiveData(file.content)
           );
 
-         //console.log(repo.name, validSourceFiles);
+          //console.log(repo.name, validSourceFiles);
 
           const packageJsonPaths = filePaths.filter((path) =>
             path.endsWith("package.json")
