@@ -4,6 +4,7 @@ import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeRespons
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
 import detectFrameworks from "@/utils/detectFrameworks";
+import detectTools from "@/utils/detectTools";
 
 const periods: Period[] = [
   "1 month",
@@ -145,7 +146,7 @@ export default function Home() {
             dependencies,
             devDependencies,
             frameworks: detectFrameworks(dependencies, devDependencies),
-            tools: [],
+            tools: detectTools(dependencies, devDependencies),
             concepts: [],
           };
         })
