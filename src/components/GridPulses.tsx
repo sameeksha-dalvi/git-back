@@ -28,7 +28,7 @@ export default function GridPulses() {
       const vertical: PulseTrack[] = [];
 
       for (let y = GRID_SIZE; y < window.innerHeight; y += GRID_SIZE) {
-        if (Math.random() > 0.90) {
+        if (Math.random() > 0.50) {
           horizontal.push({
             position: y,
             direction: Math.random() > 0.5 ? "forward" : "backward",
@@ -38,7 +38,7 @@ export default function GridPulses() {
       }
 
       for (let x = GRID_SIZE; x < window.innerWidth; x += GRID_SIZE) {
-        if (Math.random() > 0.90) {
+        if (Math.random() > 0.50) {
           vertical.push({
             position: x,
             direction: Math.random() > 0.5 ? "forward" : "backward",

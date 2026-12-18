@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse } from "@/types";
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
+import detectFrameworks from "@/utils/detectFrameworks";
 
 const periods: Period[] = [
   "1 month",
@@ -108,28 +109,32 @@ export default function Home() {
           let dependencies: string[] = [];
           let devDependencies: string[] = [];
 
-          const fileResponse = await fetch(
-            `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
-          );
+          if (packageJsonPaths.includes("package.json")) {
+            const fileResponse = await fetch(
+              `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
+            );
 
-          if (!fileResponse.ok) {
-            const errorData = await fileResponse.json();
-            throw new Error(errorData.error || "Failed to fetch repository file.");
+            if (!fileResponse.ok) {
+              const errorData = await fileResponse.json();
+              throw new Error(errorData.error || "Failed to fetch repository file.");
+            }
+
+            const packageContent: string | null = await fileResponse.json();
+
+            if (packageContent) {
+              const packageJson = JSON.parse(packageContent);
+
+              dependencies = Object.keys(packageJson.dependencies || {});
+              devDependencies = Object.keys(packageJson.devDependencies || {});
+
+              // console.log(repo.name, {
+              //   dependencies,
+              //   devDependencies,
+              // });
+            }
           }
 
-          const packageContent: string | null = await fileResponse.json();
 
-          if (packageContent) {
-            const packageJson = JSON.parse(packageContent);
-
-            dependencies = Object.keys(packageJson.dependencies || {});
-            devDependencies = Object.keys(packageJson.devDependencies || {});
-
-            // console.log(repo.name, {
-            //   dependencies,
-            //   devDependencies,
-            // });
-          }
 
           return {
             repoId: repo.id,
@@ -139,7 +144,7 @@ export default function Home() {
             languages: Object.keys(languages),
             dependencies,
             devDependencies,
-            frameworks: [],
+            frameworks: detectFrameworks(dependencies, devDependencies),
             tools: [],
             concepts: [],
           };
@@ -148,7 +153,7 @@ export default function Home() {
 
       setProjectAnalyses(analyses);
 
-      console.log("analyses",analyses);
+      console.log("analyses", analyses);
 
 
 
