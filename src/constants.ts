@@ -36,3 +36,33 @@ export const TOOLS: Record<string, string> = {
   // Icons
   "lucide-react": "Lucide",
 };
+
+export const MAX_SOURCE_FILES = 20;
+
+export const EXCLUDED_DIRECTORIES = [
+  "node_modules",
+  "dist",
+  "build",
+  ".next",
+  "coverage",
+];
+
+export const SOURCE_FILE_EXTENSIONS = [
+  ".js",
+  ".jsx",
+  ".ts",
+  ".tsx",
+];
+
+export const PRIORITY_DIRECTORIES = [
+  "src",
+  "app",
+  "components",
+  "backend",
+  "frontend",
+  "tests",
+];
+
+export const MAX_FILE_CONTENT_LENGTH = 10_000;
+
+export const MAX_REPOSITORY_CONTENT_LENGTH = 50_000;

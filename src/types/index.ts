@@ -22,6 +22,10 @@ export interface GitHubRepo {
   updated_at: string;
   pushed_at: string | null;
   default_branch: string;
+  fork: boolean;
+  parent?: {
+    full_name: string;
+  };
 }
 
 export interface ProjectAnalysis {
@@ -35,6 +39,7 @@ export interface ProjectAnalysis {
   frameworks: string[];
   tools: string[];
   concepts: string[];
+  sourceFiles: SourceFile[];
 }
 
 export interface GitHubTreeItem {
@@ -53,4 +58,9 @@ export interface GitHubFileResponse {
   type: string;
   encoding: string;
   content: string;
+}
+
+export interface SourceFile {
+  path: string;
+  content: string | null;
 }

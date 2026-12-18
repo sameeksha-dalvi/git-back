@@ -5,6 +5,9 @@ import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
 import detectFrameworks from "@/utils/detectFrameworks";
 import detectTools from "@/utils/detectTools";
+import selectSourceFiles from "@/utils/selectSourceFiles";
+import { MAX_FILE_CONTENT_LENGTH, MAX_REPOSITORY_CONTENT_LENGTH } from "@/constants";
+import type { SourceFile } from "@/types";
 
 const periods: Period[] = [
   "1 month",
@@ -66,11 +69,17 @@ export default function Home() {
       const startDate = getStartDate(period);
 
       const reposInPeriod = githubUserRepo.filter((repo) => {
+        if (repo.fork) {
+          return false;
+        }
+
         if (!startDate) {
           return true;
         }
 
         return repo.pushed_at !== null && new Date(repo.pushed_at) >= startDate;
+
+
       });
 
       const analyses = await Promise.all(
@@ -101,10 +110,55 @@ export default function Home() {
             .filter((item) => item.type === "blob")
             .map((item) => item.path);
 
+          const sourceFiles = selectSourceFiles(filePaths);
+
+          const sourceFileContents: SourceFile[] = await Promise.all(
+            sourceFiles.map(async (path) => {
+              const response = await fetch(
+                `/api/github?username=${username}&resource=file&repo=${repo.name}&path=${encodeURIComponent(path)}`
+              );
+
+              if (!response.ok) {
+                return { path, content: null };
+              }
+
+              const content: string | null = await response.json();
+
+              return {
+                path,
+                content: content?.slice(0, MAX_FILE_CONTENT_LENGTH) ?? null,
+              };
+            })
+          );
+
+          let totalLength = 0;
+
+          const limitedSourceFiles = sourceFileContents.map((file) => {
+            if (!file.content) return file;
+
+            const remaining = MAX_REPOSITORY_CONTENT_LENGTH - totalLength;
+
+            if (remaining <= 0) {
+              return { ...file, content: null };
+            }
+
+            const content = file.content.slice(0, remaining);
+            totalLength += content.length;
+
+            return { ...file, content };
+          });
+
+          const validSourceFiles = limitedSourceFiles.filter(
+            (file): file is SourceFile & { content: string } => file.content !== null
+          );
+
+         //console.log(repo.name, validSourceFiles);
+
           const packageJsonPaths = filePaths.filter((path) =>
             path.endsWith("package.json")
           );
 
+          //console.log(repo.name, filePaths);
           //console.log(repo.name, packageJsonPaths);
 
           let dependencies: string[] = [];
@@ -148,6 +202,7 @@ export default function Home() {
             frameworks: detectFrameworks(dependencies, devDependencies),
             tools: detectTools(dependencies, devDependencies),
             concepts: [],
+            sourceFiles: validSourceFiles,
           };
         })
       );
