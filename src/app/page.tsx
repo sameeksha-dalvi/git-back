@@ -299,10 +299,10 @@ export default function Home() {
   );
 
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       {!githubUser ? (
         // Landing page
-        <main className="font-sans flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+        <main className="font-sans flex flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
           {/* this is the heading  */}
           <div className="flex flex-col items-center mb-10 gap-3">
             <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:1.5px_var(--accent)]">Git Back</h1>
@@ -371,7 +371,7 @@ export default function Home() {
         </main>
       ) : (
         // Results page
-        <main className="font-sans min-h-screen w-full max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+        <main className="font-sans  w-full max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <header className="flex items-center justify-between gap-4">
             <h1 className="font-heading text-2xl sm:text-3xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:0.7px_var(--accent)]">
               Git Back
@@ -481,86 +481,87 @@ export default function Home() {
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
               <div className="relative max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
                 <div className="max-h-[85vh] overflow-y-auto p-5 sm:p-8 custom-scrollbar">
-                <button
-                  type="button"
-                  onClick={() => setSelectedProject(null)}
-                  className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
-                  aria-label="Close analysis"
-                >
-                  ✕
-                </button>
-                {/* Keep all your existing analysis content here */}
-                <h2 className="font-heading text-xl text-accent">
-                  {selectedProject.name}
-                </h2>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedProject(null)}
+                    className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+                    aria-label="Close analysis"
+                  >
+                    ✕
+                  </button>
+                  {/* Keep all your existing analysis content here */}
+                  <h2 className="font-heading text-xl text-accent">
+                    {selectedProject.name}
+                  </h2>
 
-                <div className="mt-5">
-                  <h3 className="font-heading text-sm text-highlight">
-                    Languages
-                  </h3>
-                  <p className="mt-2 text-sm text-muted">
-                    {selectedProject.languages.join(", ") || "None detected"}
-                  </p>
-                </div>
-
-                <div className="mt-5">
-                  <h3 className="font-heading text-sm text-highlight">Frameworks</h3>
-                  <p className="mt-2 text-sm text-muted">
-                    {selectedProject.frameworks.join(", ") || "None detected"}
-                  </p>
-                </div>
-
-                <div className="mt-5">
-                  <h3 className="font-heading text-sm text-highlight">Tools</h3>
-                  <p className="mt-2 text-sm text-muted">
-                    {selectedProject.tools.join(", ") || "None detected"}
-                  </p>
-                </div>
-
-                <div className="mt-5">
-                  <h3 className="font-heading text-sm text-highlight">
-                    Concepts explored
-                  </h3>
-
-                  {selectedProject.concepts.length > 0 ? (
-                    <div className="mt-3 space-y-4">
-                      {selectedProject.concepts.map((concept) => (
-                        <div key={concept.name}>
-                          <h4 className="text-sm font-semibold text-accent">
-                            {concept.name}
-                          </h4>
-                          <p className="mt-1 text-sm text-muted">
-                            {concept.description}
-                          </p>
-                          <p className="mt-1 text-xs text-muted">
-                            Evidence: {concept.evidence.join(", ")}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
+                  <div className="mt-5">
+                    <h3 className="font-heading text-sm text-highlight">
+                      Languages
+                    </h3>
                     <p className="mt-2 text-sm text-muted">
-                      No concepts identified.
+                      {selectedProject.languages.join(", ") || "None detected"}
                     </p>
-                  )}
-                </div>
+                  </div>
+
+                  <div className="mt-5">
+                    <h3 className="font-heading text-sm text-highlight">Frameworks</h3>
+                    <p className="mt-2 text-sm text-muted">
+                      {selectedProject.frameworks.join(", ") || "None detected"}
+                    </p>
+                  </div>
+
+                  <div className="mt-5">
+                    <h3 className="font-heading text-sm text-highlight">Tools</h3>
+                    <p className="mt-2 text-sm text-muted">
+                      {selectedProject.tools.join(", ") || "None detected"}
+                    </p>
+                  </div>
+
+                  <div className="mt-5">
+                    <h3 className="font-heading text-sm text-highlight">
+                      Concepts explored
+                    </h3>
+
+                    {selectedProject.concepts.length > 0 ? (
+                      <div className="mt-3 space-y-4">
+                        {selectedProject.concepts.map((concept) => (
+                          <div key={concept.name}>
+                            <h4 className="text-sm font-semibold text-accent">
+                              {concept.name}
+                            </h4>
+                            <p className="mt-1 text-sm text-muted">
+                              {concept.description}
+                            </p>
+                            <p className="mt-1 text-xs text-muted">
+                              Evidence: {concept.evidence.join(", ")}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-muted">
+                        No concepts identified.
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           )}
-
-          {/* {selectedProject && (
-            <div className="mt-8 w-full max-w-5xl rounded-xl border border-border bg-surface p-5 sm:p-6">
-
-
-
-
-
-
-            </div>
-          )} */}
         </main>
       )}
+      <footer className="mt-auto w-full py-4 text-center text-xs text-muted">
+        <span>Had an itch. Scratched it.</span>
+        {" · "}
+        <a
+          href="https://github.com/sameeksha-dalvi"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="transition-colors hover:text-accent"
+        >
+          GitHub
+        </a>
+      </footer>
       {isLoadingGithub && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent" />
@@ -595,6 +596,6 @@ export default function Home() {
         </div>
       )}
 
-    </>
+    </div>
   );
 }
