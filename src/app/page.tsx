@@ -388,142 +388,177 @@ export default function Home() {
               Change search
             </button>
           </header>
-          {githubUser && (
-            <div className="mt-10 w-full max-w-md rounded-2xl border border-border bg-surface p-5 sm:p-6">
-              <div className="flex items-center gap-4">
-                <img
-                  src={githubUser.avatar_url}
-                  alt={`${githubUser.login}'s profile`}
-                  className="h-16 w-16 rounded-full border-2 border-accent object-cover"
-                />
+          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
+            {/* GitHub profile card goes here */}
+            {githubUser && (
+              <div className="mt-10 w-full max-w-md rounded-2xl border border-border bg-surface p-5 sm:p-6">
+                <div className="flex items-center gap-4">
+                  <img
+                    src={githubUser.avatar_url}
+                    alt={`${githubUser.login}'s profile`}
+                    className="h-16 w-16 rounded-full border-2 border-accent object-cover"
+                  />
 
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate font-heading text-lg text-foreground sm:text-xl">
-                    {githubUser.name || githubUser.login}
-                  </h2>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="truncate font-heading text-lg text-foreground sm:text-xl">
+                      {githubUser.name || githubUser.login}
+                    </h2>
 
-                  <p className="mt-1 text-sm text-muted">
-                    @{githubUser.login}
-                  </p>
+                    <p className="mt-1 text-sm text-muted">
+                      @{githubUser.login}
+                    </p>
 
-                  <a
-                    href={githubUser.html_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-2 inline-block text-xs tracking-wide text-accent transition-colors hover:text-highlight"
-                  >
-                    VIEW GITHUB PROFILE ↗
-                  </a>
-                </div>
-              </div>
-            </div>
-          )}
-          {projectAnalyses.length > 0 ? (
-            <div className="mt-8 w-full max-w-5xl space-y-4">
-              <h2 className="font-heading text-xl text-foreground">
-                Your Repositories
-              </h2>
-
-              {Object.entries(groupedProjects).map(([month, projects]) => (
-                <div key={month} className="relative pl-8">
-                  <div className="absolute left-2 top-2 h-full w-0.5 bg-border" />
-
-                  <div className="absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-accent bg-background" />
-
-                  <h3 className="mb-4 font-heading text-sm text-highlight">
-                    {month}
-                  </h3>
-
-                  <div className="space-y-3">
-                    {projects.map((project) => (
-                      <div
-                        key={project.repoId}
-                        onClick={() => handleProjectClick(project)}
-                        className="cursor-pointer rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent"
-                      >
-                        <h4 className="font-heading text-base text-accent">
-                          {project.name}
-                        </h4>
-
-                        <p className="mt-2 text-sm text-muted">
-                          {project.description || "No description available."}
-                        </p>
-
-                        <div className="mt-3 flex items-center justify-between gap-3">
-                          <span className="text-xs text-highlight">
-                            {project.languages.join(", ") || "Language not specified"}
-                          </span>
-                          <span className="text-xs text-accent">
-                            CLICK TO ANALYSE →
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                    <a
+                      href={githubUser.html_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-block text-xs tracking-wide text-accent transition-colors hover:text-highlight"
+                    >
+                      VIEW GITHUB PROFILE ↗
+                    </a>
                   </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-8 text-center text-sm text-muted">
-              No repositories found for this time period.
-            </p>
-          )}
+              </div>
+            )}
+
+            {/* Repository timeline goes here */}
+
+            {projectAnalyses.length > 0 ? (
+              <div className="mt-8 w-full max-w-5xl space-y-4">
+                <h2 className="font-heading text-xl text-foreground">
+                  Your Repositories
+                </h2>
+
+                {Object.entries(groupedProjects).map(([month, projects]) => (
+                  <div key={month} className="relative pl-8">
+                    <div className="absolute left-2 top-2 h-full w-0.5 bg-border" />
+
+                    <div className="absolute left-0 top-1 h-4 w-4 rounded-full border-2 border-accent bg-background" />
+
+                    <h3 className="mb-4 font-heading text-sm text-highlight">
+                      {month}
+                    </h3>
+
+                    <div className="space-y-3">
+                      {(projects ?? []).map((project) => (
+                        <div
+                          key={project.repoId}
+                          onClick={() => handleProjectClick(project)}
+                          className="cursor-pointer rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent"
+                        >
+                          <h4 className="font-heading text-base text-accent">
+                            {project.name}
+                          </h4>
+
+                          <p className="mt-2 text-sm text-muted">
+                            {project.description || "No description available."}
+                          </p>
+
+                          <div className="mt-3 flex items-center justify-between gap-3">
+                            <span className="text-xs text-highlight">
+                              {project.languages.join(", ") || "Language not specified"}
+                            </span>
+                            <span className="text-xs text-accent">
+                              {project.concepts.length > 0
+                                ? "VIEW ANALYSIS →"
+                                : "ANALYSE PROJECT →"}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-8 text-center text-sm text-muted">
+                No repositories found for this time period.
+              </p>
+            )}
+          </div>
 
           {selectedProject && (
-            <div className="mt-8 w-full max-w-5xl rounded-xl border border-border bg-surface p-5 sm:p-6">
-              <h2 className="font-heading text-xl text-accent">
-                {selectedProject.name}
-              </h2>
-              <div className="mt-5">
-                <h3 className="font-heading text-sm text-highlight">
-                  Languages
-                </h3>
-                <p className="mt-2 text-sm text-muted">
-                  {selectedProject.languages.join(", ") || "None detected"}
-                </p>
-              </div>
-              <div className="mt-5">
-                <h3 className="font-heading text-sm text-highlight">Frameworks</h3>
-                <p className="mt-2 text-sm text-muted">
-                  {selectedProject.frameworks.join(", ") || "None detected"}
-                </p>
-              </div>
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+              <div className="relative max-h-[85vh] w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl">
+                <div className="max-h-[85vh] overflow-y-auto p-5 sm:p-8 custom-scrollbar">
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+                  aria-label="Close analysis"
+                >
+                  ✕
+                </button>
+                {/* Keep all your existing analysis content here */}
+                <h2 className="font-heading text-xl text-accent">
+                  {selectedProject.name}
+                </h2>
 
-              <div className="mt-5">
-                <h3 className="font-heading text-sm text-highlight">Tools</h3>
-                <p className="mt-2 text-sm text-muted">
-                  {selectedProject.tools.join(", ") || "None detected"}
-                </p>
-              </div>
-              <div className="mt-5">
-                <h3 className="font-heading text-sm text-highlight">
-                  Concepts explored
-                </h3>
-
-                {selectedProject.concepts.length > 0 ? (
-                  <div className="mt-3 space-y-4">
-                    {selectedProject.concepts.map((concept) => (
-                      <div key={concept.name}>
-                        <h4 className="text-sm font-semibold text-accent">
-                          {concept.name}
-                        </h4>
-                        <p className="mt-1 text-sm text-muted">
-                          {concept.description}
-                        </p>
-                        <p className="mt-1 text-xs text-muted">
-                          Evidence: {concept.evidence.join(", ")}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
+                <div className="mt-5">
+                  <h3 className="font-heading text-sm text-highlight">
+                    Languages
+                  </h3>
                   <p className="mt-2 text-sm text-muted">
-                    No concepts identified.
+                    {selectedProject.languages.join(", ") || "None detected"}
                   </p>
-                )}
+                </div>
+
+                <div className="mt-5">
+                  <h3 className="font-heading text-sm text-highlight">Frameworks</h3>
+                  <p className="mt-2 text-sm text-muted">
+                    {selectedProject.frameworks.join(", ") || "None detected"}
+                  </p>
+                </div>
+
+                <div className="mt-5">
+                  <h3 className="font-heading text-sm text-highlight">Tools</h3>
+                  <p className="mt-2 text-sm text-muted">
+                    {selectedProject.tools.join(", ") || "None detected"}
+                  </p>
+                </div>
+
+                <div className="mt-5">
+                  <h3 className="font-heading text-sm text-highlight">
+                    Concepts explored
+                  </h3>
+
+                  {selectedProject.concepts.length > 0 ? (
+                    <div className="mt-3 space-y-4">
+                      {selectedProject.concepts.map((concept) => (
+                        <div key={concept.name}>
+                          <h4 className="text-sm font-semibold text-accent">
+                            {concept.name}
+                          </h4>
+                          <p className="mt-1 text-sm text-muted">
+                            {concept.description}
+                          </p>
+                          <p className="mt-1 text-xs text-muted">
+                            Evidence: {concept.evidence.join(", ")}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted">
+                      No concepts identified.
+                    </p>
+                  )}
+                </div>
+                </div>
               </div>
             </div>
           )}
+
+          {/* {selectedProject && (
+            <div className="mt-8 w-full max-w-5xl rounded-xl border border-border bg-surface p-5 sm:p-6">
+
+
+
+
+
+
+            </div>
+          )} */}
         </main>
       )}
       {isLoadingGithub && (
