@@ -38,8 +38,9 @@ export interface ProjectAnalysis {
   devDependencies: string[];
   frameworks: string[];
   tools: string[];
-  concepts: string[];
+  concepts: ExploredConcept[];
   sourceFiles: SourceFile[];
+  htmlUrl: string;
 }
 
 export interface GitHubTreeItem {
@@ -63,4 +64,10 @@ export interface GitHubFileResponse {
 export interface SourceFile {
   path: string;
   content: string | null;
+}
+
+export interface ExploredConcept {
+  name: string;
+  description: string;
+  evidence: string[];
 }

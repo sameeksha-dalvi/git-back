@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse, SourceFile } from "@/types";
+import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse, SourceFile, ExploredConcept } from "@/types";
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
 import detectFrameworks from "@/utils/detectFrameworks";
@@ -26,10 +26,13 @@ export default function Home() {
   const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
   const [githubRepos, setGithubRepos] = useState<GitHubRepo[]>([]);
   const [projectAnalyses, setProjectAnalyses] = useState<ProjectAnalysis[]>([]);
-
+  const [selectedProject, setSelectedProject] = useState<ProjectAnalysis | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isLoadingGithub, setIsLoadingGithub] = useState(false);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isLoadingGithub) return;
     setUsernameError("");
 
     const trimmedUsername = username.trim();
@@ -38,6 +41,8 @@ export default function Home() {
       setUsernameError("Please enter a valid GitHub username.");
       return;
     }
+
+    setIsLoadingGithub(true);
 
     try {
       const userResponse = await fetch(
@@ -192,9 +197,10 @@ export default function Home() {
 
 
 
-          return {
+          const project: ProjectAnalysis = {
             repoId: repo.id,
             name: repo.name,
+            htmlUrl: repo.html_url,
             description: repo.description,
             createdAt: repo.created_at,
             languages: Object.keys(languages),
@@ -205,6 +211,8 @@ export default function Home() {
             concepts: [],
             sourceFiles: validSourceFiles,
           };
+
+          return project;
         })
       );
 
@@ -218,6 +226,8 @@ export default function Home() {
       if (error instanceof Error) {
         setUsernameError(error.message);
       }
+    } finally {
+      setIsLoadingGithub(false);
     }
 
 
@@ -232,6 +242,44 @@ export default function Home() {
 
     return repo.pushed_at !== null && new Date(repo.pushed_at) >= startDate;
   });
+
+  async function handleProjectClick(project: ProjectAnalysis) {
+    if (isAnalyzing) return;
+
+    setSelectedProject(project);
+
+    if (project.concepts.length > 0) {
+      return;
+    }
+
+    setIsAnalyzing(true);
+
+    try {
+      const response = await fetch("/api/ai/analyze", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(project),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to analyse repository.");
+      }
+
+      const data: { concepts: ExploredConcept[] } =
+        await response.json();
+
+      setSelectedProject({
+        ...project,
+        concepts: data.concepts,
+      });
+    } catch (error) {
+      console.error("AI analysis error:", error);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  }
 
   return (
     <>
@@ -255,6 +303,7 @@ export default function Home() {
                 required
                 placeholder="e.g. purrgrammer"
                 value={username}
+                disabled={isLoadingGithub}
                 onChange={(e) => {
                   setUsername(e.target.value);
                   setUsernameError("");
@@ -275,6 +324,7 @@ export default function Home() {
                 <button
                   key={option}
                   type="button"
+                  disabled={isLoadingGithub}
                   className={`rounded-xl border px-3 py-2 sm:px-4 transition-all duration-200 active:scale-95 ${period === option
                     ? "border-accent-secondary bg-accent-secondary/15 text-highlight shadow-[0_0_10px_rgba(232,91,50,0.15)]"
                     : "border-accent bg-transparent text-accent hover:-translate-y-1 hover:bg-accent/10 hover:shadow-[0_0_12px_rgba(66,189,245,0.2)]"
@@ -290,9 +340,10 @@ export default function Home() {
 
             <button
               type="submit"
+              disabled={isLoadingGithub}
               className="rounded-xl bg-accent px-8 py-3 font-sans text-sm font-bold tracking-wider text-background shadow-[0_0_15px_rgba(66,189,245,0.2)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              Let's Go Back
+              {isLoadingGithub ? "Looking Back..." : "Let's Go Back"}
             </button>
           </form>
         </div>
@@ -332,26 +383,27 @@ export default function Home() {
               Your Repositories
             </h2>
 
-            {filteredRepos.map((repo) => (
+            {projectAnalyses.map((project) => (
               <div
-                key={repo.id}
-                className="rounded-xl border border-border bg-surface p-5"
+                key={project.repoId}
+                onClick={() => handleProjectClick(project)}
+                className="cursor-pointer rounded-xl border border-border bg-surface p-5"
               >
                 <h3 className="font-heading text-base text-accent">
-                  {repo.name}
+                  {project.name}
                 </h3>
 
                 <p className="mt-2 text-sm text-muted">
-                  {repo.description || "No description available."}
+                  {project.description || "No description available."}
                 </p>
 
                 <div className="mt-3 flex items-center justify-between gap-3">
                   <span className="text-xs text-highlight">
-                    {repo.language || "Language not specified"}
+                    {project.languages.join(", ") || "Language not specified"}
                   </span>
 
                   <a
-                    href={repo.html_url}
+                    href={project.htmlUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-xs text-accent hover:text-highlight"
@@ -368,7 +420,39 @@ export default function Home() {
           </p>
         )}
       </div>
+      {isLoadingGithub && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent" />
+          <p className="mt-5 font-heading text-lg text-accent">
+            Travelling back through your GitHub history...
+          </p>
 
+          <p className="mt-2 text-sm text-muted">
+            Gathering your repositories and exploring their contents.
+          </p>
+
+          <p className="mt-3 text-xs text-muted">
+            This may take a little while, especially if you have many repositories.
+          </p>
+        </div>
+      )}
+      {isAnalyzing && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent" />
+
+          <p className="mt-5 font-heading text-lg text-accent">
+            Analysing your project...
+          </p>
+
+          <p className="mt-2 text-sm text-muted">
+            We're examining your code to discover the concepts you've explored.
+          </p>
+
+          <p className="mt-3 text-xs text-muted">
+            This may take up to a minute. Thanks for your patience!
+          </p>
+        </div>
+      )}
 
     </>
   );
