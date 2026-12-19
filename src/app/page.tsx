@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse, SourceFile, ExploredConcept } from "@/types";
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
@@ -24,11 +24,19 @@ export default function Home() {
   const [period, setPeriod] = useState<Period>("6 months");
   const [usernameError, setUsernameError] = useState<string>("");
   const [githubUser, setGithubUser] = useState<GitHubUser | null>(null);
-  const [githubRepos, setGithubRepos] = useState<GitHubRepo[]>([]);
   const [projectAnalyses, setProjectAnalyses] = useState<ProjectAnalysis[]>([]);
   const [selectedProject, setSelectedProject] = useState<ProjectAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isLoadingGithub, setIsLoadingGithub] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow =
+      isLoadingGithub || isAnalyzing ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isLoadingGithub, isAnalyzing]);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,7 +64,6 @@ export default function Home() {
 
       const githubUser: GitHubUser = await userResponse.json();
 
-      setGithubUser(githubUser);
 
       const reposResponse = await fetch(
         `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=repos`
@@ -68,8 +75,6 @@ export default function Home() {
       }
 
       const githubUserRepo: GitHubRepo[] = await reposResponse.json();
-
-      setGithubRepos(githubUserRepo);
 
       const startDate = getStartDate(period);
 
@@ -217,8 +222,9 @@ export default function Home() {
       );
 
       setProjectAnalyses(analyses);
+      setGithubUser(githubUser);
 
-      console.log("analyses", analyses);
+      //console.log("analyses", analyses);
 
 
 
@@ -232,16 +238,6 @@ export default function Home() {
 
 
   };
-
-  const startDate = getStartDate(period);
-
-  const filteredRepos = githubRepos.filter((repo) => {
-    if (!startDate) {
-      return true;
-    }
-
-    return repo.pushed_at !== null && new Date(repo.pushed_at) >= startDate;
-  });
 
   async function handleProjectClick(project: ProjectAnalysis) {
     if (isAnalyzing) return;
@@ -270,10 +266,18 @@ export default function Home() {
       const data: { concepts: ExploredConcept[] } =
         await response.json();
 
-      setSelectedProject({
+      const updatedProject = {
         ...project,
         concepts: data.concepts,
-      });
+      };
+
+      setSelectedProject(updatedProject);
+
+      setProjectAnalyses((prev) =>
+        prev.map((item) =>
+          item.repoId === project.repoId ? updatedProject : item
+        )
+      );
     } catch (error) {
       console.error("AI analysis error:", error);
     } finally {
@@ -283,72 +287,96 @@ export default function Home() {
 
   return (
     <>
-      <div className="font-sans flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-        <div className="flex flex-col items-center mb-10 gap-3">
-          <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:1.5px_var(--accent)]">Git Back</h1>
-          <p className="max-w-xl text-center text-sm leading-relaxed tracking-wide sm:text-base lg:text-lg">Look back at your GitHub journey and see how far you've come.</p>
-        </div>
-        <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-5 sm:p-8 shadow-[0_0_30px_rgba(66,189,245,0.08)]">
-          <form className="flex flex-col items-center gap-6" onSubmit={handleSubmit}>
-            <div className="flex w-full max-w-md flex-col gap-2">
+      {!githubUser ? (
+        // Landing page
+        <main className="font-sans flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+          {/* this is the heading  */}
+          <div className="flex flex-col items-center mb-10 gap-3">
+            <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:1.5px_var(--accent)]">Git Back</h1>
+            <p className="max-w-xl text-center text-sm leading-relaxed tracking-wide sm:text-base lg:text-lg">Look back at your GitHub journey and see how far you've come.</p>
+          </div>
+          {/* this is the input form  */}
+          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-5 sm:p-8 shadow-[0_0_30px_rgba(66,189,245,0.08)]">
+            <form className="flex flex-col items-center gap-6" onSubmit={handleSubmit}>
+              <div className="flex w-full max-w-md flex-col gap-2">
 
-              <label htmlFor="github-username" className="font-sans text-sm tracking-wider text-muted">
-                GitHub username:
+                <label htmlFor="github-username" className="font-sans text-sm tracking-wider text-muted">
+                  GitHub username:
 
-              </label>
-              <input
-                id="github-username"
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 font-sans text-sm text-foreground placeholder:text-muted outline-none transition duration-200 focus:border-accent focus:ring-2 focus:ring-accent/30"
-                type="text"
-                required
-                placeholder="e.g. purrgrammer"
-                value={username}
-                disabled={isLoadingGithub}
-                onChange={(e) => {
-                  setUsername(e.target.value);
-                  setUsernameError("");
-                }}
-              />
-              <div className="flex min-h-5 items-center gap-2">
-                {usernameError && (
-                  <>
-                    <AlertCircle className="h-3.5 w-3.5 shrink-0 text-highlight" />
-                    <p className="text-xs text-highlight">{usernameError}</p>
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap justify-center gap-3 font-sans text-sm tracking-wide">
-              {periods.map((option) => (
-                <button
-                  key={option}
-                  type="button"
+                </label>
+                <input
+                  id="github-username"
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 font-sans text-sm text-foreground placeholder:text-muted outline-none transition duration-200 focus:border-accent focus:ring-2 focus:ring-accent/30"
+                  type="text"
+                  required
+                  placeholder="e.g. purrgrammer"
+                  value={username}
                   disabled={isLoadingGithub}
-                  className={`rounded-xl border px-3 py-2 sm:px-4 transition-all duration-200 active:scale-95 ${period === option
-                    ? "border-accent-secondary bg-accent-secondary/15 text-highlight shadow-[0_0_10px_rgba(232,91,50,0.15)]"
-                    : "border-accent bg-transparent text-accent hover:-translate-y-1 hover:bg-accent/10 hover:shadow-[0_0_12px_rgba(66,189,245,0.2)]"
-                    }`}
-                  onClick={() => {
-                    setPeriod(option);
+                  onChange={(e) => {
+                    setUsername(e.target.value);
+                    setUsernameError("");
                   }}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
+                />
+                <div className="flex min-h-5 items-center gap-2">
+                  {usernameError && (
+                    <>
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 text-highlight" />
+                      <p className="text-xs text-highlight">{usernameError}</p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-3 font-sans text-sm tracking-wide">
+                {periods.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    disabled={isLoadingGithub}
+                    className={`rounded-xl border px-3 py-2 sm:px-4 transition-all duration-200 active:scale-95 ${period === option
+                      ? "border-accent-secondary bg-accent-secondary/15 text-highlight shadow-[0_0_10px_rgba(232,91,50,0.15)]"
+                      : "border-accent bg-transparent text-accent hover:-translate-y-1 hover:bg-accent/10 hover:shadow-[0_0_12px_rgba(66,189,245,0.2)]"
+                      }`}
+                    onClick={() => {
+                      setPeriod(option);
+                    }}
+                  >
+                    {option}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isLoadingGithub}
+                className="rounded-xl bg-accent px-8 py-3 font-sans text-sm font-bold tracking-wider text-background shadow-[0_0_15px_rgba(66,189,245,0.2)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              >
+                {isLoadingGithub ? "Looking Back..." : "Let's Go Back"}
+              </button>
+            </form>
+          </div>
+        </main>
+      ) : (
+        // Results page
+        <main className="font-sans min-h-screen px-4 py-8 sm:px-6 lg:px-10">
+          <header className="flex items-center justify-between gap-4">
+            <h1 className="font-heading text-2xl sm:text-3xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:0.7px_var(--accent)]">
+              Git Back
+            </h1>
 
             <button
-              type="submit"
-              disabled={isLoadingGithub}
-              className="rounded-xl bg-accent px-8 py-3 font-sans text-sm font-bold tracking-wider text-background shadow-[0_0_15px_rgba(66,189,245,0.2)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+              type="button"
+              onClick={() => {
+                setGithubUser(null);
+                setSelectedProject(null);
+              }}
+              className="rounded-xl border border-accent px-4 py-2 text-sm text-accent transition-colors hover:bg-accent/10"
             >
-              {isLoadingGithub ? "Looking Back..." : "Let's Go Back"}
+              Change search
             </button>
-          </form>
-        </div>
-        {githubUser && (
-          <div className="mt-8 w-full max-w-xl rounded-xl border border-border bg-surface p-5 sm:p-6">
+          </header>
+           {githubUser && (
+          <div className="mt-10 w-full rounded-2xl border border-border bg-surface p-5 sm:p-6">
             <div className="flex items-center gap-4">
               <img
                 src={githubUser.avatar_url}
@@ -377,8 +405,8 @@ export default function Home() {
             </div>
           </div>
         )}
-        {filteredRepos.length > 0 ? (
-          <div className="mt-8 w-full max-w-xl space-y-4">
+         {projectAnalyses.length > 0 ? (
+          <div className="mt-8 w-full max-w-5xl space-y-4">
             <h2 className="font-heading text-xl text-foreground">
               Your Repositories
             </h2>
@@ -419,7 +447,64 @@ export default function Home() {
             No repositories found for this time period.
           </p>
         )}
-      </div>
+
+         {selectedProject && (
+        <div className="mt-8 w-full max-w-5xl rounded-xl border border-border bg-surface p-5 sm:p-6">
+          <h2 className="font-heading text-xl text-accent">
+            {selectedProject.name}
+          </h2>
+          <div className="mt-5">
+            <h3 className="font-heading text-sm text-highlight">
+              Languages
+            </h3>
+            <p className="mt-2 text-sm text-muted">
+              {selectedProject.languages.join(", ") || "None detected"}
+            </p>
+          </div>
+          <div className="mt-5">
+            <h3 className="font-heading text-sm text-highlight">Frameworks</h3>
+            <p className="mt-2 text-sm text-muted">
+              {selectedProject.frameworks.join(", ") || "None detected"}
+            </p>
+          </div>
+
+          <div className="mt-5">
+            <h3 className="font-heading text-sm text-highlight">Tools</h3>
+            <p className="mt-2 text-sm text-muted">
+              {selectedProject.tools.join(", ") || "None detected"}
+            </p>
+          </div>
+          <div className="mt-5">
+            <h3 className="font-heading text-sm text-highlight">
+              Concepts explored
+            </h3>
+
+            {selectedProject.concepts.length > 0 ? (
+              <div className="mt-3 space-y-4">
+                {selectedProject.concepts.map((concept) => (
+                  <div key={concept.name}>
+                    <h4 className="text-sm font-semibold text-accent">
+                      {concept.name}
+                    </h4>
+                    <p className="mt-1 text-sm text-muted">
+                      {concept.description}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      Evidence: {concept.evidence.join(", ")}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-muted">
+                No concepts identified.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+        </main>
+      )}
       {isLoadingGithub && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent" />
