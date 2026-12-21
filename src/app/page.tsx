@@ -3,14 +3,10 @@ import { useEffect, useState } from "react";
 import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse, SourceFile, ExploredConcept } from "@/types";
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
-// import detectFrameworks from "@/utils/detectFrameworks";
-// import detectTools from "@/utils/detectTools";
-// import selectSourceFiles from "@/utils/selectSourceFiles";
-// import { MAX_FILE_CONTENT_LENGTH, MAX_REPOSITORY_CONTENT_LENGTH } from "@/constants";
-// import containsSensitiveData from "@/utils/containsSensitiveData";
 import analyzeRepository, {
   type RepositoryInput,
 } from "@/utils/analyzeRepository";
+import confetti from "canvas-confetti";
 
 const periods: Period[] = [
   "1 month",
@@ -33,6 +29,7 @@ export default function Home() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isLoadingGithub, setIsLoadingGithub] = useState(false);
   const [isStorageLoaded, setIsStorageLoaded] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   useEffect(() => {
     document.body.style.overflow =
@@ -148,10 +145,6 @@ export default function Home() {
       setProjectAnalyses(analyses);
       setGithubUser(githubUser);
 
-      //console.log("analyses", analyses);
-
-
-
     } catch (error) {
       if (error instanceof Error) {
         setUsernameError(error.message);
@@ -163,10 +156,11 @@ export default function Home() {
 
   };
 
-  async function handleProjectClick(project: ProjectAnalysis) {
+  const handleProjectClick = async (project: ProjectAnalysis) => {
     if (isAnalyzing) return;
 
     setSelectedProject(project);
+    setAnalysisError(null);
 
     if (project.concepts.length > 0) {
       return;
@@ -197,12 +191,14 @@ export default function Home() {
         body: JSON.stringify(refreshedProject),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to analyse repository.");
-      }
+      const data = await response.json();
 
-      const data: { concepts: ExploredConcept[] } =
-        await response.json();
+      if (!response.ok) {
+        throw new Error(
+          data.error?.message ||
+          "Something went wrong. Please try again."
+        );
+      }
 
       const updatedProject = {
         ...refreshedProject,
@@ -216,8 +212,21 @@ export default function Home() {
           item.repoId === project.repoId ? updatedProject : item
         )
       );
+
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ["#42BDF5", "#E85B32", "#F7C65B", "#F7F3EB"],
+      });
     } catch (error) {
       console.error("AI analysis error:", error);
+
+      setAnalysisError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -327,7 +336,7 @@ export default function Home() {
             </button>
           </header>
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
-            {/* GitHub profile card goes here */}
+
             {githubUser && (
               <aside className="w-full md:sticky md:top-8">
                 <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 sm:p-6">
@@ -361,8 +370,6 @@ export default function Home() {
               </aside>
 
             )}
-
-            {/* Repository timeline goes here */}
 
             {projectAnalyses.length > 0 ? (
               <div className="mt-0 w-full min-w-0 max-w-5xl space-y-4 md:h-[calc(100vh-8rem)] md:overflow-y-auto md:pr-3 custom-scrollbar">
@@ -431,7 +438,6 @@ export default function Home() {
                   >
                     ✕
                   </button>
-                  {/* Keep all your existing analysis content here */}
                   <h2 className="font-heading text-xl text-accent">
                     {selectedProject.name}
                   </h2>
@@ -479,6 +485,21 @@ export default function Home() {
                             </p>
                           </div>
                         ))}
+                      </div>
+                    ) : analysisError ? (
+                      <div className="mt-3 rounded-xl border border-border bg-background/50 p-4">
+                        <p className="text-sm text-muted">
+                          {analysisError}
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => handleProjectClick(selectedProject)}
+                          disabled={isAnalyzing}
+                          className="mt-4 rounded-lg border border-accent px-4 py-2 text-sm font-semibold text-accent transition-colors hover:bg-accent hover:text-background disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          Try again
+                        </button>
                       </div>
                     ) : (
                       <p className="mt-2 text-sm text-muted">
@@ -541,7 +562,22 @@ export default function Home() {
           </div>
         </div>
       )}
-
+      {/* {process.env.NODE_ENV === "development" && (
+        <button
+          type="button"
+          onClick={() => {
+            confetti({
+              particleCount: 100,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ["#42BDF5", "#E85B32", "#F7C65B", "#F7F3EB"],
+            });
+          }}
+          className="rounded-xl border border-accent px-4 py-2 text-accent"
+        >
+          Test Confetti
+        </button>
+      )} */}
     </div>
   );
 }
