@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import github from "@/services/github";
 import ApiError from "@/utils/ApiError";
+import verifyScanToken from "@/lib/verifyScanToken";
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -17,6 +18,15 @@ export async function GET(request: Request) {
     }
 
     try {
+
+        const isAuthorized = await verifyScanToken(request);
+
+        if (!isAuthorized) {
+            return NextResponse.json(
+                { error: "Invalid or expired scan token. Please start a new scan." },
+                { status: 403 }
+            );
+        }
 
         if (resource === "repos") {
             const repos = await github.getGithubRepos(username);

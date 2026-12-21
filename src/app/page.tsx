@@ -7,6 +7,7 @@ import analyzeRepository, {
   type RepositoryInput,
 } from "@/utils/analyzeRepository";
 import confetti from "canvas-confetti";
+import getScanToken from "@/lib/getScanToken";
 
 const periods: Period[] = [
   "1 month",
@@ -89,9 +90,16 @@ export default function Home() {
 
     setIsLoadingGithub(true);
 
+    const scanToken = await getScanToken();
+
     try {
       const userResponse = await fetch(
-        `/api/github?username=${encodeURIComponent(trimmedUsername)}`
+        `/api/github?username=${encodeURIComponent(trimmedUsername)}`,
+        {
+          headers: {
+            "x-git-back-scan-token": scanToken,
+          },
+        }
       );
 
       if (!userResponse.ok) {
@@ -103,7 +111,12 @@ export default function Home() {
 
 
       const reposResponse = await fetch(
-        `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=repos`
+        `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=repos`,
+        {
+          headers: {
+            "x-git-back-scan-token": scanToken,
+          },
+        }
       );
 
       if (!reposResponse.ok) {
@@ -138,7 +151,7 @@ export default function Home() {
             description: repo.description,
             createdAt: repo.created_at,
             defaultBranch: repo.default_branch,
-          })
+          }, scanToken)
         )
       );
 
@@ -178,10 +191,17 @@ export default function Home() {
         defaultBranch: project.defaultBranch,
       };
 
-      const refreshedProject =
-        project.sourceFiles.length > 0
-          ? project
-          : await analyzeRepository(username, repositoryInput);
+      let refreshedProject = project;
+
+      if (project.sourceFiles.length === 0) {
+        const scanToken = await getScanToken();
+
+        refreshedProject = await analyzeRepository(
+          username,
+          repositoryInput,
+          scanToken
+        );
+      }
 
       const response = await fetch("/api/ai/analyze", {
         method: "POST",

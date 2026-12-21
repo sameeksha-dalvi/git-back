@@ -15,20 +15,26 @@ import detectFrameworks from "@/utils/detectFrameworks";
 import detectTools from "@/utils/detectTools";
 
 export type RepositoryInput = {
-  id: number;
-  name: string;
-  htmlUrl: string;
-  description: string | null;
-  createdAt: string;
-  defaultBranch: string;
+    id: number;
+    name: string;
+    htmlUrl: string;
+    description: string | null;
+    createdAt: string;
+    defaultBranch: string;
 };
 
 export default async function analyzeRepository(
     username: string,
-    repo: RepositoryInput
+    repo: RepositoryInput,
+    scanToken: string
 ): Promise<ProjectAnalysis> {
     const languagesResponse = await fetch(
-        `/api/github?username=${encodeURIComponent(username)}&resource=languages&repo=${encodeURIComponent(repo.name)}`
+        `/api/github?username=${encodeURIComponent(username)}&resource=languages&repo=${encodeURIComponent(repo.name)}`,
+        {
+            headers: {
+                "x-git-back-scan-token": scanToken,
+            },
+        }
     );
 
     if (!languagesResponse.ok) {
@@ -41,7 +47,12 @@ export default async function analyzeRepository(
     const languages: Record<string, number> = await languagesResponse.json();
 
     const treeResponse = await fetch(
-        `/api/github?username=${encodeURIComponent(username)}&resource=tree&repo=${encodeURIComponent(repo.name)}&branch=${encodeURIComponent(repo.defaultBranch)}`
+        `/api/github?username=${encodeURIComponent(username)}&resource=tree&repo=${encodeURIComponent(repo.name)}&branch=${encodeURIComponent(repo.defaultBranch)}`,
+        {
+            headers: {
+                "x-git-back-scan-token": scanToken,
+            },
+        }
     );
 
     if (!treeResponse.ok) {
@@ -60,7 +71,12 @@ export default async function analyzeRepository(
     const sourceFileContents: SourceFile[] = await Promise.all(
         sourceFiles.map(async (path) => {
             const response = await fetch(
-                `/api/github?username=${encodeURIComponent(username)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=${encodeURIComponent(path)}`
+                `/api/github?username=${encodeURIComponent(username)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=${encodeURIComponent(path)}`,
+                {
+                    headers: {
+                        "x-git-back-scan-token": scanToken,
+                    },
+                }
             );
 
             if (!response.ok) {
@@ -107,7 +123,12 @@ export default async function analyzeRepository(
 
     if (packageJsonPaths.includes("package.json")) {
         const fileResponse = await fetch(
-            `/api/github?username=${encodeURIComponent(username)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
+            `/api/github?username=${encodeURIComponent(username)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`,
+            {
+                headers: {
+                    "x-git-back-scan-token": scanToken,
+                },
+            }
         );
 
         if (!fileResponse.ok) {

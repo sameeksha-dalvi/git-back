@@ -146,7 +146,7 @@ export async function analyzeRepository(
 
     const response = await generateResponse(
         prompt,
-        "gemini-3.5-flash"
+        "gemini-3.5-flash-lite"
     );
 
     const result: unknown = JSON.parse(response);
