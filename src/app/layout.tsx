@@ -19,7 +19,7 @@ const spaceMono = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://YOUR-DOMAIN.com"),
+  metadataBase: new URL("https://git-back-six.vercel.app/"),
   title: {
     default: "Git Back – Explore Your GitHub Learning Journey",
     template: "%s | Git Back",

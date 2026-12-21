@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Git Back
 
-## Getting Started
+**Look back at your GitHub journey and see how far you've come.**
 
-First, run the development server:
+[Live Demo](https://git-back-six.vercel.app/)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Git Back explores your GitHub repositories and turns your development activity into a personal learning journey. Discover the languages, frameworks, tools, and programming concepts you've explored through your projects.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Explore your GitHub repositories.
+- Filter repositories by activity period.
+- Discover languages, frameworks, and tools used.
+- AI-powered analysis of programming concepts.
+- Visualize your development journey.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Built With
 
-## Learn More
+- Next.js
+- TypeScript
+- Tailwind CSS
+- GitHub API
+- Google Gemini
+- Upstash Redis
+- Vercel
 
-To learn more about Next.js, take a look at the following resources:
+## Privacy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Git Back doesn't require login and doesn't store repository data in a database. Repository data is processed for analysis, and source code sent to the AI provider may be processed or retained according to that provider's terms.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
