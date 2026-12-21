@@ -19,7 +19,7 @@ export default function selectSourceFiles(filePaths: string[]): string[] {
             );
 
             const isConfigFile = filename.includes(".config.");
-            const isConstantsFile = /^constants\.(js|jsx|ts|tsx)$/.test(filename);
+            const isConstantsFile = /^constants\./.test(filename);
             const isEnvironmentFile =
                 filename.startsWith(".env") || filename.endsWith(".env");
 
