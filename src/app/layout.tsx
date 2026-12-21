@@ -17,8 +17,28 @@ const spaceMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Git Back",
-  description: "Look back at your GitHub journey and see how far you have come",
+  metadataBase: new URL("https://YOUR-DOMAIN.com"),
+  title: {
+    default: "Git Back – Explore Your GitHub Learning Journey",
+    template: "%s | Git Back",
+  },
+  description:
+    "Look back at your GitHub journey. Discover the technologies, tools, and programming concepts you've explored through your repositories with AI.",
+
+  openGraph: {
+    title: "Git Back – Explore Your GitHub Learning Journey",
+    description:
+      "See how far you've come as a developer. Explore your GitHub projects, technologies, and concepts with AI.",
+    siteName: "Git Back",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "Git Back – Explore Your GitHub Learning Journey",
+    description:
+      "See how far you've come as a developer. Explore your GitHub projects, technologies, and concepts with AI.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
