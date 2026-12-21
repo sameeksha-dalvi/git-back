@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import github from "@/services/github";
+import ApiError from "@/utils/ApiError";
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -75,13 +76,17 @@ export async function GET(request: Request) {
 
         return NextResponse.json(user);
     } catch (error) {
-        const message =
-            error instanceof Error
-                ? error.message
-                : "Something went wrong.";
+        console.error("GitHub API error:", error);
+
+        if (error instanceof ApiError) {
+            return NextResponse.json(
+                { error: error.message },
+                { status: error.status }
+            );
+        }
 
         return NextResponse.json(
-            { error: message },
+            { error: "Something went wrong while communicating with GitHub." },
             { status: 500 }
         );
     }

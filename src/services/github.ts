@@ -3,6 +3,7 @@ import "server-only";
 import type { GitHubUser, GitHubRepo, GitHubTreeResponse, GitHubFileResponse } from "@/types";
 
 import { baseURL, reposBaseURL } from "../constants";
+import ApiError from "@/utils/ApiError";
 
 const headers = {
     Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
@@ -15,8 +16,10 @@ const getGithubUser = async (username: string): Promise<GitHubUser> => {
     });
     if (!response.ok) {
         const errorData = await response.json();
-        console.log("GitHub user API error:", errorData);
-        throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+        throw new ApiError(
+            errorData.message || "GitHub API request failed.",
+            response.status
+        );
     }
 
     const data: GitHubUser = await response.json();
@@ -31,7 +34,11 @@ const getGithubRepos = async (username: string): Promise<GitHubRepo[]> => {
     });
 
     if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new ApiError(
+            errorData.message || "GitHub API request failed.",
+            response.status
+        );
     }
 
     const data: GitHubRepo[] = await response.json();
@@ -45,7 +52,11 @@ const getRepoLanguages = async (username: string, repo: string): Promise<Record<
     });
 
     if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new ApiError(
+            errorData.message || "GitHub API request failed.",
+            response.status
+        );
     }
 
     const data: Record<string, number> = await response.json();
@@ -65,7 +76,11 @@ const getRepoTree = async (
     );
 
     if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorData = await response.json();
+        throw new ApiError(
+            errorData.message || "GitHub API request failed.",
+            response.status
+        );
     }
 
     const data: GitHubTreeResponse = await response.json();
@@ -90,8 +105,10 @@ const getRepoFile = async (
 
     if (!response.ok) {
         const errorData = await response.json();
-        console.log("GitHub API error:", errorData);
-        throw new Error(`HTTP error! status: ${response.status}`);
+        throw new ApiError(
+            errorData.message || "GitHub API request failed.",
+            response.status
+        );
     }
 
     const data: GitHubFileResponse = await response.json();

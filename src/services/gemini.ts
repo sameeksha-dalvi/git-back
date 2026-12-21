@@ -1,5 +1,6 @@
 import "server-only";
 import { GoogleGenAI, Type } from "@google/genai";
+import ApiError from "@/utils/ApiError";
 
 import type { ExploredConcept, ProjectAnalysis } from "@/types";
 
@@ -40,17 +41,36 @@ export async function generateResponse(
     prompt: string,
     model: string
 ): Promise<string> {
-    const response = await ai.interactions.create({
-        model,
-        input: prompt,
-        store: false,
-        response_format: {
-            type: "text",
-            mime_type: "application/json",
-            schema: conceptsResponseSchema,
-        },
-    });
-    return response.output_text ?? "";
+    try {
+        const response = await ai.interactions.create({
+            model,
+            input: prompt,
+            store: false,
+            response_format: {
+                type: "text",
+                mime_type: "application/json",
+                schema: conceptsResponseSchema,
+            },
+        });
+
+        return response.output_text ?? "";
+    } catch (error) {
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "status" in error &&
+            typeof error.status === "number"
+        ) {
+            const message =
+                "message" in error && typeof error.message === "string"
+                    ? error.message
+                    : "Gemini API request failed.";
+
+            throw new ApiError(message, error.status);
+        }
+
+        throw error;
+    }
 }
 
 export function buildRepositoryPrompt(project: ProjectAnalysis): string {
@@ -140,7 +160,7 @@ export async function analyzeRepository(
         throw new Error("Gemini returned an invalid concepts response");
     }
 
-    
+
     const availablePaths = new Set(
         project.sourceFiles
             .filter((file) => file.content !== null)
