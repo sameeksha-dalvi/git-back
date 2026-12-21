@@ -11,7 +11,7 @@ export function getClientIpHash(request: Request): string {
         .digest("hex");
 }
 
-const MAX_DAILY_ANALYSES = 2;
+const MAX_DAILY_ANALYSES = 3;
 const RESERVATION_TTL = 15 * 60;
 
 function getSecondsUntilUtcMidnight(): number {

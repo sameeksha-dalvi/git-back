@@ -28,7 +28,7 @@ export async function POST(request: Request) {
                             : "AI_DAILY_LIMIT_REACHED",
                         message: isCooldown
                             ? "Please wait a minute before trying another AI analysis."
-                            : "You've reached your daily limit of 2 AI analyses. Please try again tomorrow.",
+                            : "You've reached your daily limit of 3 AI analyses. Please try again tomorrow.",
                     },
                 },
                 { status: 429 }

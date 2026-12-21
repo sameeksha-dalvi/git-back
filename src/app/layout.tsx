@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import "./globals.css";
 import GridGlow from "@/components/GridGlow";
 import GridPulses from "@/components/GridPulses";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const audiowide = localFont({
   src: "../fonts/Audiowide-Regular.woff2",
@@ -53,6 +55,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="relative z-10">
           {children}
         </div>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
