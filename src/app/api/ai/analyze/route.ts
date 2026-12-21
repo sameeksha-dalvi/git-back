@@ -4,14 +4,47 @@ import { NextResponse } from "next/server";
 import { analyzeRepository } from "@/services/gemini";
 import type { ProjectAnalysis } from "@/types";
 import ApiError from "@/utils/ApiError";
+import {
+    getClientIpHash,
+    reserveAiAnalysis,
+    finishAiAnalysis,
+} from "@/lib/aiRateLimit";
 
 export async function POST(request: Request) {
     try {
         const project: ProjectAnalysis = await request.json();
 
-        const concepts = await analyzeRepository(project);
+        const ipHash = getClientIpHash(request);
+        const reservation = await reserveAiAnalysis(ipHash);
 
-        return NextResponse.json({ concepts });
+        if (!reservation.allowed) {
+            const isCooldown = reservation.reason === "cooldown";
+
+            return NextResponse.json(
+                {
+                    error: {
+                        code: isCooldown
+                            ? "AI_COOLDOWN"
+                            : "AI_DAILY_LIMIT_REACHED",
+                        message: isCooldown
+                            ? "Please wait a minute before trying another AI analysis."
+                            : "You've reached your daily limit of 2 AI analyses. Please try again tomorrow.",
+                    },
+                },
+                { status: 429 }
+            );
+        }
+
+        try {
+            const concepts = await analyzeRepository(project);
+
+            await finishAiAnalysis(reservation, true);
+
+            return NextResponse.json({ concepts });
+        } catch (error) {
+            await finishAiAnalysis(reservation, false);
+            throw error;
+        }
     } catch (error) {
         console.error("Repository analysis error:", error);
 
