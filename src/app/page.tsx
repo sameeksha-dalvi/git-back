@@ -311,7 +311,7 @@ export default function Home() {
         // Results page
         <main className="font-sans  w-full max-w-6xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
           <header className="flex items-center justify-between gap-4">
-            <h1 className="font-heading text-2xl sm:text-3xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:0.7px_var(--accent)]">
+            <h1 className="font-heading text-3xl sm:text-4xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:0.7px_var(--accent)]">
               Git Back
             </h1>
 
@@ -321,48 +321,51 @@ export default function Home() {
                 setGithubUser(null);
                 setSelectedProject(null);
               }}
-              className="rounded-xl border border-accent px-4 py-2 text-sm text-accent transition-colors hover:bg-accent/10"
+              className="rounded-xl border border-accent px-5 py-2.5 font-sans text-sm font-bold tracking-wider text-accent shadow-[0_0_15px_rgba(66,189,245,0.1)] transition-all duration-200 hover:-translate-y-1 hover:bg-accent hover:text-background hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-              Change search
+               New Search
             </button>
           </header>
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
             {/* GitHub profile card goes here */}
             {githubUser && (
-              <div className="mt-10 w-full max-w-md rounded-2xl border border-border bg-surface p-5 sm:p-6">
-                <div className="flex items-center gap-4">
-                  <img
-                    src={githubUser.avatar_url}
-                    alt={`${githubUser.login}'s profile`}
-                    className="h-16 w-16 rounded-full border-2 border-accent object-cover"
-                  />
+              <aside className="w-full md:sticky md:top-8">
+                <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 sm:p-6">
+                  <div className="flex items-center gap-4">
+                    <img
+                      src={githubUser.avatar_url}
+                      alt={`${githubUser.login}'s profile`}
+                      className="h-16 w-16 rounded-full border-2 border-accent object-cover"
+                    />
 
-                  <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-heading text-lg text-foreground sm:text-xl">
-                      {githubUser.name || githubUser.login}
-                    </h2>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="truncate font-heading text-lg text-foreground sm:text-xl">
+                        {githubUser.name || githubUser.login}
+                      </h2>
 
-                    <p className="mt-1 text-sm text-muted">
-                      @{githubUser.login}
-                    </p>
+                      <p className="mt-1 text-sm text-muted">
+                        @{githubUser.login}
+                      </p>
 
-                    <a
-                      href={githubUser.html_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2 inline-block text-xs tracking-wide text-accent transition-colors hover:text-highlight"
-                    >
-                      VIEW GITHUB PROFILE ↗
-                    </a>
+                      <a
+                        href={githubUser.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-block text-xs tracking-wide text-accent transition-colors hover:text-highlight"
+                      >
+                        VIEW GITHUB PROFILE ↗
+                      </a>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </aside>
+
             )}
 
             {/* Repository timeline goes here */}
 
             {projectAnalyses.length > 0 ? (
-              <div className="mt-8 w-full max-w-5xl space-y-4">
+              <div className="mt-0 w-full min-w-0 max-w-5xl space-y-4 md:h-[calc(100vh-8rem)] md:overflow-y-auto md:pr-3 custom-scrollbar">
                 <h2 className="font-heading text-xl text-foreground">
                   Your Repositories
                 </h2>
