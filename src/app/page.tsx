@@ -240,7 +240,7 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       {!githubUser ? (
         // Landing page
-        <main className="font-sans flex flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+        <main className="font-sans flex flex-1 flex-col items-center justify-center px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
           {/* this is the heading  */}
           <div className="flex flex-col items-center mb-10 gap-3">
             <h1 className="font-heading text-5xl sm:text-7xl lg:text-8xl bg-linear-to-b from-red-500 via-accent-secondary to-highlight bg-clip-text text-transparent [-webkit-text-stroke:1.5px_var(--accent)]">Git Back</h1>
@@ -323,7 +323,7 @@ export default function Home() {
               }}
               className="rounded-xl border border-accent px-5 py-2.5 font-sans text-sm font-bold tracking-wider text-accent shadow-[0_0_15px_rgba(66,189,245,0.1)] transition-all duration-200 hover:-translate-y-1 hover:bg-accent hover:text-background hover:shadow-[0_0_24px_rgba(66,189,245,0.45)] active:translate-y-0 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
             >
-               New Search
+              New Search
             </button>
           </header>
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-[320px_1fr] md:items-start">
@@ -395,11 +395,12 @@ export default function Home() {
                             {project.description || "No description available."}
                           </p>
 
-                          <div className="mt-3 flex items-center justify-between gap-3">
+                          <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                             <span className="text-xs text-highlight">
                               {project.languages.join(", ") || "Language not specified"}
                             </span>
-                            <span className="text-xs text-accent">
+
+                            <span className="self-end text-xs font-bold text-accent sm:self-auto">
                               {project.concepts.length > 0
                                 ? "VIEW ANALYSIS →"
                                 : "ANALYSE PROJECT →"}
@@ -503,37 +504,41 @@ export default function Home() {
           GitHub
         </a>
       </footer>
-      {isLoadingGithub && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent" />
-          <p className="mt-5 font-heading text-lg text-accent">
-            Travelling back through your GitHub history...
-          </p>
+      {(isLoadingGithub || isAnalyzing) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 px-6 py-8 backdrop-blur-sm animate-loading-in">
+          <div className="flex w-full max-w-sm flex-col items-center text-center">
+            <div className="h-12 w-12 shrink-0 animate-spin rounded-full border-4 border-border border-t-accent shadow-[0_0_20px_rgba(66,189,245,0.2)]" />
 
-          <p className="mt-2 text-sm text-muted">
-            Gathering your repositories and exploring their contents.
-          </p>
+            {isLoadingGithub ? (
+              <>
+                <p className="mt-6 font-heading text-base leading-relaxed text-accent sm:text-lg">
+                  Travelling back through your GitHub history...
+                </p>
 
-          <p className="mt-3 text-xs text-muted">
-            This may take a little while, especially if you have many repositories.
-          </p>
-        </div>
-      )}
-      {isAnalyzing && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/85 backdrop-blur-sm">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-border border-t-accent" />
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Gathering your repositories and exploring their contents.
+                </p>
 
-          <p className="mt-5 font-heading text-lg text-accent">
-            Analysing your project...
-          </p>
+                <p className="mt-4 text-xs leading-relaxed text-muted">
+                  This may take a little while, especially if you have many repositories.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-6 font-heading text-base leading-relaxed text-accent sm:text-lg">
+                  Analysing your project...
+                </p>
 
-          <p className="mt-2 text-sm text-muted">
-            We're examining your code to discover the concepts you've explored.
-          </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  We're examining your code to discover the concepts you've explored.
+                </p>
 
-          <p className="mt-3 text-xs text-muted">
-            This may take up to a minute. Thanks for your patience!
-          </p>
+                <p className="mt-4 text-xs leading-relaxed text-muted">
+                  This may take up to a minute. Thanks for your patience!
+                </p>
+              </>
+            )}
+          </div>
         </div>
       )}
 
