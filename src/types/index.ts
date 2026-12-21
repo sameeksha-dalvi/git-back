@@ -41,6 +41,7 @@ export interface ProjectAnalysis {
   concepts: ExploredConcept[];
   sourceFiles: SourceFile[];
   htmlUrl: string;
+  defaultBranch: string;
 }
 
 export interface GitHubTreeItem {

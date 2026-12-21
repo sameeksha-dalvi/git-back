@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import type { Period, GitHubUser, GitHubRepo, ProjectAnalysis, GitHubTreeResponse, SourceFile, ExploredConcept } from "@/types";
 import { AlertCircle } from "lucide-react";
 import getStartDate from "@/utils/date";
-import detectFrameworks from "@/utils/detectFrameworks";
-import detectTools from "@/utils/detectTools";
-import selectSourceFiles from "@/utils/selectSourceFiles";
-import { MAX_FILE_CONTENT_LENGTH, MAX_REPOSITORY_CONTENT_LENGTH } from "@/constants";
-import containsSensitiveData from "@/utils/containsSensitiveData";
+// import detectFrameworks from "@/utils/detectFrameworks";
+// import detectTools from "@/utils/detectTools";
+// import selectSourceFiles from "@/utils/selectSourceFiles";
+// import { MAX_FILE_CONTENT_LENGTH, MAX_REPOSITORY_CONTENT_LENGTH } from "@/constants";
+// import containsSensitiveData from "@/utils/containsSensitiveData";
+import analyzeRepository, {
+  type RepositoryInput,
+} from "@/utils/analyzeRepository";
 
 const periods: Period[] = [
   "1 month",
@@ -17,6 +20,7 @@ const periods: Period[] = [
   "All time",
 ];
 
+const STORAGE_KEY = "git-back-data";
 
 export default function Home() {
 
@@ -28,6 +32,7 @@ export default function Home() {
   const [selectedProject, setSelectedProject] = useState<ProjectAnalysis | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isLoadingGithub, setIsLoadingGithub] = useState(false);
+  const [isStorageLoaded, setIsStorageLoaded] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow =
@@ -37,6 +42,41 @@ export default function Home() {
       document.body.style.overflow = "";
     };
   }, [isLoadingGithub, isAnalyzing]);
+
+  useEffect(() => {//Restore saved data when Git Back opens
+    const savedData = localStorage.getItem(STORAGE_KEY);
+
+    if (savedData) {
+      try {
+        const data = JSON.parse(savedData);
+
+        setUsername(data.username ?? "");
+        setPeriod(data.period ?? "6 months");
+        setGithubUser(data.githubUser ?? null);
+        setProjectAnalyses(data.projectAnalyses ?? []);
+      } catch (error) {
+        console.error("Error restoring saved data:", error);
+      }
+    }
+
+    setIsStorageLoaded(true);
+  }, []);
+
+  useEffect(() => {//Save data whenever it changes
+    if (!isStorageLoaded) return;
+
+    const dataToSave = {
+      username,
+      period,
+      githubUser,
+      projectAnalyses: projectAnalyses.map((project) => ({
+        ...project,
+        sourceFiles: [],
+      })),
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
+  }, [username, period, githubUser, projectAnalyses, isStorageLoaded]);
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -93,132 +133,16 @@ export default function Home() {
       });
 
       const analyses = await Promise.all(
-        reposInPeriod.map(async (repo) => {
-          const languagesResponse = await fetch(
-            `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=languages&repo=${encodeURIComponent(repo.name)}`
-          );
-
-          if (!languagesResponse.ok) {
-            const errorData = await languagesResponse.json();
-            throw new Error(errorData.error || "Failed to fetch repository languages.");
-          }
-
-          const languages: Record<string, number> = await languagesResponse.json();
-
-          const treeResponse = await fetch(
-            `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=tree&repo=${encodeURIComponent(repo.name)}&branch=${encodeURIComponent(repo.default_branch)}`
-          );
-
-          if (!treeResponse.ok) {
-            const errorData = await treeResponse.json();
-            throw new Error(errorData.error || "Failed to fetch repository tree.");
-          }
-
-          const tree: GitHubTreeResponse = await treeResponse.json();
-
-          const filePaths = tree.tree
-            .filter((item) => item.type === "blob")
-            .map((item) => item.path);
-
-          const sourceFiles = selectSourceFiles(filePaths);
-
-          const sourceFileContents: SourceFile[] = await Promise.all(
-            sourceFiles.map(async (path) => {
-              const response = await fetch(
-                `/api/github?username=${username}&resource=file&repo=${repo.name}&path=${encodeURIComponent(path)}`
-              );
-
-              if (!response.ok) {
-                return { path, content: null };
-              }
-
-              const content: string | null = await response.json();
-
-              return {
-                path,
-                content: content?.slice(0, MAX_FILE_CONTENT_LENGTH) ?? null,
-              };
-            })
-          );
-
-          let totalLength = 0;
-
-          const limitedSourceFiles = sourceFileContents.map((file) => {
-            if (!file.content) return file;
-
-            const remaining = MAX_REPOSITORY_CONTENT_LENGTH - totalLength;
-
-            if (remaining <= 0) {
-              return { ...file, content: null };
-            }
-
-            const content = file.content.slice(0, remaining);
-            totalLength += content.length;
-
-            return { ...file, content };
-          });
-
-          const validSourceFiles = limitedSourceFiles.filter(
-            (file): file is SourceFile & { content: string } =>
-              file.content !== null && !containsSensitiveData(file.content)
-          );
-
-          //console.log(repo.name, validSourceFiles);
-
-          const packageJsonPaths = filePaths.filter((path) =>
-            path.endsWith("package.json")
-          );
-
-          //console.log(repo.name, filePaths);
-          //console.log(repo.name, packageJsonPaths);
-
-          let dependencies: string[] = [];
-          let devDependencies: string[] = [];
-
-          if (packageJsonPaths.includes("package.json")) {
-            const fileResponse = await fetch(
-              `/api/github?username=${encodeURIComponent(trimmedUsername)}&resource=file&repo=${encodeURIComponent(repo.name)}&path=package.json`
-            );
-
-            if (!fileResponse.ok) {
-              const errorData = await fileResponse.json();
-              throw new Error(errorData.error || "Failed to fetch repository file.");
-            }
-
-            const packageContent: string | null = await fileResponse.json();
-
-            if (packageContent) {
-              const packageJson = JSON.parse(packageContent);
-
-              dependencies = Object.keys(packageJson.dependencies || {});
-              devDependencies = Object.keys(packageJson.devDependencies || {});
-
-              // console.log(repo.name, {
-              //   dependencies,
-              //   devDependencies,
-              // });
-            }
-          }
-
-
-
-          const project: ProjectAnalysis = {
-            repoId: repo.id,
+        reposInPeriod.map((repo) =>
+          analyzeRepository(trimmedUsername, {
+            id: repo.id,
             name: repo.name,
             htmlUrl: repo.html_url,
             description: repo.description,
             createdAt: repo.created_at,
-            languages: Object.keys(languages),
-            dependencies,
-            devDependencies,
-            frameworks: detectFrameworks(dependencies, devDependencies),
-            tools: detectTools(dependencies, devDependencies),
-            concepts: [],
-            sourceFiles: validSourceFiles,
-          };
-
-          return project;
-        })
+            defaultBranch: repo.default_branch,
+          })
+        )
       );
 
       setProjectAnalyses(analyses);
@@ -251,12 +175,26 @@ export default function Home() {
     setIsAnalyzing(true);
 
     try {
+      const repositoryInput: RepositoryInput = {
+        id: project.repoId,
+        name: project.name,
+        htmlUrl: project.htmlUrl,
+        description: project.description,
+        createdAt: project.createdAt,
+        defaultBranch: project.defaultBranch,
+      };
+
+      const refreshedProject =
+        project.sourceFiles.length > 0
+          ? project
+          : await analyzeRepository(username, repositoryInput);
+
       const response = await fetch("/api/ai/analyze", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(project),
+        body: JSON.stringify(refreshedProject),
       });
 
       if (!response.ok) {
@@ -267,7 +205,7 @@ export default function Home() {
         await response.json();
 
       const updatedProject = {
-        ...project,
+        ...refreshedProject,
         concepts: data.concepts,
       };
 
