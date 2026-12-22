@@ -33,6 +33,14 @@ export const metadata: Metadata = {
       "See how far you've come as a developer. Explore your GitHub projects, technologies, and concepts with AI.",
     siteName: "Git Back",
     type: "website",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Git Back – Explore your GitHub learning journey",
+      },
+    ],
   },
 
   twitter: {
@@ -40,6 +48,7 @@ export const metadata: Metadata = {
     title: "Git Back – Explore Your GitHub Learning Journey",
     description:
       "See how far you've come as a developer. Explore your GitHub projects, technologies, and concepts with AI.",
+    images: ["/opengraph-image.png"],
   },
 };
 
